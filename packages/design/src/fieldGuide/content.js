@@ -28,13 +28,13 @@ export const chapters = [
     id: "get-started", title: "Get started.", art: scenes.install, theme: "dusk", col: "left",
     states: [
       {
-        h: "Pick one install, then run setup",
-        p: "Installing starts nothing and writes no configuration. cataly setup shows a summary and changes nothing until you say yes. Then write a goal in #cataly.",
+        h: "Install Cataly",
+        p: "On Windows 11 x64, download Windows Setup and choose Install, then Connect Discord. If you install from the command line, run cataly setup.",
         art: setup.art.install,
       },
       {
         h: "Check where it runs",
-        p: "Linux x86_64 has seen the most use. macOS and arm64 pass the same tests. Windows is not supported.",
+        p: "Cataly runs on Linux and macOS (x86_64 or arm64) and natively on Windows 11 (x64). No WSL required.",
         art: setup.art.fit,
       },
     ],

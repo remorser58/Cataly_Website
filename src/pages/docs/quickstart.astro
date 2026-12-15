@@ -7,18 +7,19 @@ const readme = `${repository}#readme`;
 
 <DocLayout
   title="Cataly quickstart: install, run setup and check it works"
-  description="Install Cataly on Linux or macOS, run cataly setup to link a Discord, Telegram or Slack room to OMP sessions on your computer, and confirm it works with cataly status and cataly health."
+  description="Install Cataly on Windows 11 (x64), Linux or macOS. Connect Discord, Telegram or Slack to OMP sessions on your computer and check that Cataly is running."
   lang="en"
   alternates={{ en: "/docs/quickstart/", ko: "/ko/docs/quickstart/" }}
 >
   <h1>Cataly quickstart</h1>
   <p>
-    Install the <code>cataly</code> command on a Linux or macOS machine with OMP 19.1.1 or newer, run <code>cataly setup</code>, then write your first request in <code>#cataly</code>. Nothing starts and no
-    configuration is written until you approve the setup summary.
+    On <a href="#windows">Windows 11 (x64)</a>, use Cataly Setup to install Cataly and connect Discord.
+    On Linux or macOS, <a href="#install">install the command</a> and run <code>cataly setup</code>.
+    Then write your first request in <code>#cataly</code>.
   </p>
 
   <p>
-    This guide follows the product <a href={readme}>README</a> for the <a href={`${repository}/releases/latest`}>latest Cataly release</a> (v0.2.10 when this page was written).
+    This guide follows the product <a href={readme}>README</a> for the <a href={`${repository}/releases/latest`}>latest Cataly release</a>.
     Where the two differ, the README and the release notes are right.
   </p>
 
@@ -35,13 +36,14 @@ const readme = `${repository}#readme`;
 
   <h2 id="does-installing-start-anything">Does installing start anything?</h2>
   <p>
-    No. Installing starts nothing and writes no configuration. <code>cataly setup</code> shows a summary and
-    changes nothing until you say yes. The service that runs the hub is created by setup, not by the install.
+    Installing the command alone does not start the hub. On Windows, the wizard starts Cataly in the
+    background when you connect Discord. On the command line, <code>cataly setup</code> shows a summary
+    and changes nothing until you say yes.
   </p>
 
   <h2 id="requirements">Requirements</h2>
   <ul>
-    <li>Linux or macOS, on x86_64 or arm64 (Apple Silicon and Intel Macs). Windows is not supported.</li>
+    <li>Windows 11 (x64), Linux (x86_64 or arm64) or macOS (Intel or Apple Silicon).</li>
     <li><a href="https://omp.sh">OMP</a> 19.1.1 or newer.</li>
     <li>A Discord bot (setup walks you through making one), or a Telegram or Slack bot.</li>
     <li>For the npm and Bun installs: Node.js 18 or newer on <code>PATH</code>.</li>
@@ -60,8 +62,14 @@ const readme = `${repository}#readme`;
   </aside>
 
   <h2 id="install">Install</h2>
-  <p>Pick one of the three installs.</p>
-  <h3>Install script</h3>
+  <h3 id="windows">Windows 11 (x64)</h3>
+  <p>
+    <a href={`${repository}/releases/latest/download/cataly-windows-x64-setup.exe`}>Download Cataly Setup (.exe)</a> and double-click it.
+    Choose <strong>Install</strong>, then <strong>Connect Discord</strong>.
+    The wizard offers to install OMP if needed. You don’t need WSL, npm or administrator rights.
+    Once connected, <a href="#check-that-it-works">check that it works</a>.
+  </p>
+  <h3>Install script (Linux and macOS)</h3>
   <pre><code>curl -fsSL https://raw.githubusercontent.com/vntrevx/Cataly/main/install.sh | sh</code></pre>
   <p>
     <code>install.sh</code> downloads the newest stable release, checks its hashes and its signature, and
@@ -73,7 +81,7 @@ const readme = `${repository}#readme`;
   <pre><code>bun add --global cataly</code></pre>
   <p>npm and Bun install the same binary from the <code>cataly</code> package.</p>
 
-  <h2 id="first-setup">First setup</h2>
+  <h2 id="first-setup">First setup from the command line</h2>
   <pre><code>cataly setup</code></pre>
   <p>Setup asks for your bot token and prints an invite link. Then it sets up the rest:</p>
   <ul>
@@ -82,7 +90,7 @@ const readme = `${repository}#readme`;
     <li>the lead's model;</li>
     <li>approval buttons;</li>
     <li>the default jobs;</li>
-    <li>a user service that starts the hub: a systemd user unit on Linux, a launchd agent on macOS.</li>
+    <li>optional automatic startup: at sign-in on Windows, via systemd on Linux or launchd on macOS.</li>
   </ul>
   <p>
     Before it changes anything, setup shows a summary and waits for your yes. Your configuration is kept in <code>~/.config/cataly</code> and Cataly's state in <code>~/.local/state/cataly</code>.
@@ -113,8 +121,7 @@ const readme = `${repository}#readme`;
     <li>Run <code>cataly health</code> and follow what it says still needs fixing.</li>
     <li>Run <code>cataly status</code> to see whether the hub, the lead and the lanes are up.</li>
     <li>
-      Check the requirements: Linux or macOS on x86_64 or arm64, OMP 19.1.1 or newer, and Node.js 18 or newer
-      on <code>PATH</code> if you installed with npm or Bun.
+      Check the <a href="#requirements">requirements</a> for your operating system, processor and installation method.
     </li>
     <li>If you used a <code>cataly</code> npm package from before 0.2.0, run <code>cataly setup</code> to start fresh.</li>
     <li>
@@ -124,6 +131,7 @@ const readme = `${repository}#readme`;
   </ol>
 
   <h2 id="update-rollback-uninstall">Update, roll back or uninstall</h2>
+  <p>On Windows, open the latest <a href="#windows">Cataly Setup</a> and choose <strong>Update</strong> to keep your settings.</p>
   <table>
     <thead>
       <tr><th scope="col">Command</th><th scope="col">What it does</th></tr>

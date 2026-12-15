@@ -20,7 +20,7 @@ export const art = {
     </fieldset>
     ${methods.map(([id, , label, command]) => `<div class="st-cmd fg-surface" data-method="${id}" ${id === 'npm' ? '' : 'hidden'}><code>${command}</code><button id="st-copy-${id}" class="st-copy fg-button fg-button--quiet" type="button" data-copy="${command}" aria-label="Copy command: ${label}"><span id="st-feedback-${id}">Copy</span></button></div>`).join('')}
     <ul class="st-need" aria-label="Requirements"><li>OMP 19.1.1 or newer</li><li>A Discord, Telegram or Slack bot</li><li>Node.js 18 for npm and Bun</li></ul>
-    <ul class="fg-links"><li><a href="/docs/quickstart/">Read the quickstart guide</a></li><li><a href="https://github.com/vntrevx/Cataly/releases/latest">Latest release</a></li></ul>
+    <ul class="fg-links"><li><a href="https://github.com/vntrevx/Cataly/releases/latest/download/cataly-windows-x64-setup.exe">Windows Setup</a></li><li><a href="/docs/quickstart/">Quickstart</a></li><li><a href="https://github.com/vntrevx/Cataly/releases/latest">Latest release</a></li></ul>
   </div>`,
   fit: `<section class="ct-ticket" data-instrument="fit" data-verdict="most" aria-label="System compatibility check">
     <div class="ct-pick">${choices.map(([name, label, options]) => `
@@ -40,9 +40,12 @@ function mountTicket(ticket, signal) {
     const os = picked('os'), arch = picked('arch');
     frame(ticket, (index(os) * 2 + index(arch)) / 5);
     const cpu = os.value !== 'macos' ? '' : arch.value === 'arm64' ? ' (Apple silicon)' : ' (Intel)';
-    route.textContent = `${os.parentElement.textContent} on ${arch.value}${cpu}`;
-    const state = os.value === 'windows' ? 'no' : os.value === 'linux' && arch.value === 'x86_64' ? 'most' : 'same';
-    verdict.textContent = {no: 'Not supported', most: 'Most used', same: 'Passes the same tests'}[state];
+    const system = os.value === 'windows' ? 'Windows 11' : os.parentElement.textContent;
+    route.textContent = `${system} on ${arch.value}${cpu}`;
+    let state = 'same';
+    if (os.value === 'windows') state = arch.value === 'x86_64' ? 'supported' : 'no';
+    else if (os.value === 'linux' && arch.value === 'x86_64') state = 'most';
+    verdict.textContent = {no: 'Not supported', supported: 'Supported', most: 'Most used', same: 'Passes the same tests'}[state];
     verdict.dataset.tone = state === 'no' ? 'warn' : 'ok';
     ticket.dataset.verdict = state;
   }

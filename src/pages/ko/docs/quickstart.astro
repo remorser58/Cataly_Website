@@ -7,19 +7,19 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
 
 <DocLayout
   title="Cataly 빠른 시작: 설치, cataly setup, 동작 확인"
-  description="Linux나 macOS에 Cataly를 설치하고 cataly setup으로 Discord, Telegram, Slack 방을 내 컴퓨터의 OMP 세션과 잇는 법, cataly status와 cataly health로 확인하는 법을 정리했습니다."
+  description="Windows 11(x64), Linux, macOS에 Cataly를 설치하고 Discord, Telegram, Slack 방을 내 컴퓨터의 OMP 세션과 연결한 뒤 정상 작동을 확인하는 방법입니다."
   lang="ko"
   alternates={{ en: "/docs/quickstart/", ko: "/ko/docs/quickstart/" }}
 >
   <h1>Cataly 빠른 시작</h1>
   <p>
-    OMP 19.1.1 이상이 있는 Linux나 macOS 컴퓨터에 <code>cataly</code> 명령을 설치하고, <code>cataly setup</code>을
-    실행한 뒤 <code>#cataly</code>에 첫 요청을 쓰면 됩니다. 설정 요약을 승인하기 전에는 아무것도 실행되거나
-    설정되지 않습니다.
+    <a href="#windows">Windows 11(x64)</a>에서는 Cataly Setup으로 설치하고 Discord를 연결하세요.
+    Linux와 macOS에서는 <a href="#설치">Cataly를 설치</a>한 뒤 <code>cataly setup</code>을 실행하세요.
+    연결이 끝나면 <code>#cataly</code>에 첫 요청을 보내면 됩니다.
   </p>
 
   <p>
-    이 안내는 <a href={`${repository}/releases/latest`}>최신 릴리스</a>(작성 시점 v0.2.10)의 <a href={readmeKo}>한국어 README</a>를 따릅니다. 둘이 다르면 README와 릴리스 노트가 맞습니다.
+    이 안내는 <a href={`${repository}/releases/latest`}>최신 릴리스</a>의 <a href={readmeKo}>한국어 README</a>를 따릅니다. 둘이 다르면 README와 릴리스 노트가 맞습니다.
   </p>
 
   <h2 id="어디서-실행되나요">Cataly는 어디서 실행되나요?</h2>
@@ -35,14 +35,13 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
 
   <h2 id="설치하면-시작되나요">설치하면 바로 무언가 실행되나요?</h2>
   <p>
-    아니요. 설치만으로는 아무것도 실행하거나 설정하지 않습니다. <code>cataly setup</code>은 요약을 보여주고,
-    사용자가 승인하기 전에는 아무것도 바꾸지 않습니다. 허브를 띄우는 서비스도 설치가 아니라 설정 과정에서
-    만들어집니다.
+    설치만으로는 허브가 실행되지 않습니다. Windows에서는 설치 마법사로 Discord를 연결하면 Cataly가
+    백그라운드에서 실행됩니다. 명령줄에서 <code>cataly setup</code>을 실행하면 요약을 보여주고 승인을 기다립니다.
   </p>
 
   <h2 id="요구-사항">요구 사항</h2>
   <ul>
-    <li>Linux 또는 macOS, x86_64 또는 arm64 (Apple Silicon과 Intel Mac). Windows는 지원하지 않습니다.</li>
+    <li>지원 환경: Windows 11(x64), Linux(x86_64 또는 arm64), macOS(Intel 또는 Apple Silicon)</li>
     <li><a href="https://omp.sh" hreflang="en">OMP</a> 19.1.1 이상</li>
     <li>Discord 봇(설정 과정에서 만드는 법을 안내합니다), 또는 Telegram이나 Slack 봇</li>
     <li>npm, Bun으로 설치할 때: <code>PATH</code>에 Node.js 18 이상</li>
@@ -61,8 +60,14 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
   </aside>
 
   <h2 id="설치">설치</h2>
-  <p>세 가지 중 하나를 고르세요.</p>
-  <h3>설치 스크립트</h3>
+  <h3 id="windows">Windows 11(x64)</h3>
+  <p>
+    <a href={`${repository}/releases/latest/download/cataly-windows-x64-setup.exe`}>Cataly 설치 파일(.exe)</a>을
+    받아 두 번 클릭한 뒤 <strong>Install</strong>, <strong>Connect Discord</strong>를 차례로 선택하세요.
+    OMP가 없으면 설치 마법사에서 함께 설치할 수 있습니다. WSL, npm, 관리자 권한은 필요 없습니다.
+    연결이 끝나면 <a href="#동작-확인">동작을 확인하세요</a>.
+  </p>
+  <h3>설치 스크립트(Linux, macOS)</h3>
   <pre><code>curl -fsSL https://raw.githubusercontent.com/vntrevx/Cataly/main/install.sh | sh</code></pre>
   <p>
     <code>install.sh</code>는 최신 정식 릴리스를 받아 해시와 서명을 확인한 뒤 <code>~/.local/bin</code>에 <code>cataly</code>를 설치합니다.
@@ -73,7 +78,7 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
   <pre><code>bun add --global cataly</code></pre>
   <p>npm과 Bun은 <code>cataly</code> 패키지로 같은 실행 파일을 설치합니다.</p>
 
-  <h2 id="처음-설정">처음 설정</h2>
+  <h2 id="처음-설정">명령줄에서 처음 설정하기</h2>
   <pre><code>cataly setup</code></pre>
   <p>봇 토큰을 묻고 초대 링크를 보여준 다음 나머지를 준비합니다.</p>
   <ul>
@@ -82,7 +87,7 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
     <li>리드 모델</li>
     <li>승인 버튼</li>
     <li>기본 작업</li>
-    <li>허브를 띄우는 사용자 서비스 (Linux는 systemd, macOS는 launchd 에이전트)</li>
+    <li>허브 자동 시작 옵션(Windows는 로그인 시 실행, Linux는 systemd, macOS는 launchd 사용)</li>
   </ul>
   <p>
     무언가 바꾸기 전에 설정은 요약을 보여주고 승인을 기다립니다. 설정은 <code>~/.config/cataly</code>, 상태는 <code>~/.local/state/cataly</code>에 저장됩니다.
@@ -111,8 +116,7 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
     <li><code>cataly health</code>를 실행해 아직 고칠 것이 무엇인지 보고 안내를 따르세요.</li>
     <li><code>cataly status</code>로 허브, 리드, 레인이 떠 있는지 보세요.</li>
     <li>
-      요구 사항을 다시 확인하세요. x86_64나 arm64의 Linux 또는 macOS, OMP 19.1.1 이상, 그리고 npm이나 Bun으로
-      설치했다면 <code>PATH</code>에 Node.js 18 이상이 있어야 합니다.
+      운영체제, 프로세서, 설치 방법에 맞는 <a href="#요구-사항">요구 사항</a>을 확인하세요.
     </li>
     <li>0.2.0 이전의 npm <code>cataly</code>를 쓰던 경우 <code>cataly setup</code>으로 새로 시작하세요.</li>
     <li>
@@ -122,6 +126,7 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
   </ol>
 
   <h2 id="업데이트-되돌리기-삭제">업데이트, 되돌리기, 삭제</h2>
+  <p>Windows에서는 최신 <a href="#windows">Cataly Setup</a>을 열고 <strong>Update</strong>를 선택하면 기존 설정을 유지한 채 업데이트할 수 있습니다.</p>
   <table>
     <thead>
       <tr><th scope="col">명령</th><th scope="col">하는 일</th></tr>

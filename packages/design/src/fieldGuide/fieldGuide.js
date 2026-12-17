@@ -31,7 +31,7 @@ const closingHtml = `<section class="fg-closing" id="start" aria-labelledby="sta
   <h2 id="start-title">Give Cataly its first goal.</h2>
   <p class="fg-closing-lede">Install it on the machine where your code lives, run <code>cataly setup</code>, then write a goal in #cataly.</p>
   <div class="fg-closing-command"><code>${esc(install.command)}</code><button class="st-copy" type="button" data-copy="${esc(install.command)}" aria-label="Copy command: npm">Copy</button></div>
-  <ul class="fg-links"><li><a href="${install.guide}">Read the quickstart guide</a></li><li><a href="${install.source}">Source on GitHub</a></li><li><a href="${docs.korean}" hreflang="ko" lang="ko">한국어</a></li></ul>
+  <ul class="fg-links"><li><a href="${install.guide}">Quickstart</a></li><li><a href="${install.source}">GitHub</a></li><li><a href="${docs.korean}" hreflang="ko" lang="ko">카탈리 한국어 안내</a></li></ul>
   <p class="fg-closing-legal">Cataly is open source under the MIT License. It runs on oh-my-pi (OMP).</p>
 </section>`;
 

@@ -8,8 +8,8 @@ const { lang } = Astro.props;
 const paths = pagePaths(Astro.url.pathname);
 const other = lang === "ko" ? "en" : "ko";
 const nav = [
-  { path: "/", en: "Home", ko: "소개" },
-  { path: "/docs/quickstart/", en: "Quickstart", ko: "빠른 시작" },
+  { path: "/", en: "Home", ko: "카탈리 소개" },
+  { path: "/docs/quickstart/", en: "Quickstart", ko: "다운로드 및 설치" },
   { path: "/docs/lanes/", en: "Work sessions", ko: "작업 세션" },
   { path: "/examples/", en: "Examples", ko: "사례" },
   { path: "/faq/", en: "FAQ", ko: "자주 묻는 질문" },

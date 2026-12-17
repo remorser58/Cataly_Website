@@ -1,6 +1,6 @@
 ---
 import DocLayout from "../../layouts/DocLayout.astro";
-import { repository } from "../../site";
+import { npmPackage, repository } from "../../site";
 
 const readme = `${repository}#readme`;
 ---
@@ -79,7 +79,7 @@ const readme = `${repository}#readme`;
   <pre><code>npm install --global cataly</code></pre>
   <h3>Bun</h3>
   <pre><code>bun add --global cataly</code></pre>
-  <p>npm and Bun install the same binary from the <code>cataly</code> package.</p>
+  <p>npm and Bun install the same binary from the <a href={npmPackage}>official Cataly npm package</a>.</p>
 
   <h2 id="first-setup">First setup from the command line</h2>
   <pre><code>cataly setup</code></pre>

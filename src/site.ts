@@ -1,4 +1,5 @@
 export const repository = "https://github.com/vntrevx/Cataly";
+export const npmPackage = "https://www.npmjs.com/package/cataly";
 export const license = `${repository}/blob/main/LICENSE`;
 
 export interface PageMeta {

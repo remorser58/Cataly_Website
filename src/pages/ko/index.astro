@@ -6,18 +6,23 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
 ---
 
 <DocLayout
-  title="카탈리(Cataly) — 디스코드·텔레그램·슬랙에서 쓰는 오픈소스 AI 코딩 에이전트"
-  description="카탈리(Cataly)는 Discord, Telegram, Slack을 내 컴퓨터의 oh-my-pi(OMP)와 연결합니다. 채팅으로 코드 수정을 요청하고 변경 내용과 검사 결과를 같은 대화에서 확인하세요."
+  title="카탈리(Cataly) 공식 사이트 — 오픈소스 AI 코딩 에이전트"
+  description="디스코드, 텔레그램, 슬랙에서 카탈리(Cataly)에 코드 수정을 요청하고 테스트 결과를 받으세요. Windows 11, macOS, Linux 설치 방법과 실제 작업 기록을 확인할 수 있습니다."
   lang="ko"
 >
-  <h1>카탈리란 무엇인가요?</h1>
+  <h1>카탈리(Cataly)</h1>
   <p>
-    카탈리(Cataly)는 디스코드, 텔레그램, 슬랙에서 쓰는 오픈소스 AI 코딩 에이전트입니다.
+    카탈리는 디스코드, 텔레그램, 슬랙에서 쓰는 오픈소스 AI 코딩 에이전트입니다.
     채팅으로 코드 수정을 요청하면 내 컴퓨터의 <a href="https://omp.sh" hreflang="en">oh-my-pi(OMP)</a>가
-    작업하고, 카탈리가 변경 내용과 검사 결과를 대화방에 보냅니다.
+    작업하고, 카탈리가 변경 내용과 테스트 결과를 대화방에 보냅니다.
   </p>
+  <ul>
+    <li><a href="/ko/docs/quickstart/">카탈리 다운로드 및 설치</a> — Windows 11, macOS, Linux</li>
+    <li><a href="/ko/examples/lane-alerts/">실제 작업 보기</a> — 잘못된 알림을 고친 PR #448과 검사 기록</li>
+    <li><a href={repository} hreflang="en">카탈리 공식 GitHub 저장소</a></li>
+  </ul>
 
-  <h2 id="어디서-실행되나요">Cataly는 어디서 실행되나요?</h2>
+  <h2 id="어디서-실행되나요">카탈리는 어디서 실행되나요?</h2>
   <p>
     요청은 Discord, Telegram, Slack 방에서 보냅니다. Cataly 허브와 OMP 코딩 세션은 사용자의 컴퓨터에서
     사용자의 계정, OMP, 권한으로 실행됩니다. 다만 요청과 답은 사용하는 채팅 방의 메시지이므로, 모든 것이 내
@@ -51,7 +56,7 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
 
   <h2 id="요청-예시">요청 하나가 끝날 때까지</h2>
   <blockquote>
-    <p><strong>아래는 설명용 예시입니다.</strong> 실제 작업은 <a href="/ko/examples/lane-alerts/">알림 오류를 고친 PR #448 기록</a>에서 확인하세요.</p>
+    <p><strong>요청 예시</strong> (실제 작업 기록이 아닙니다.)</p>
     <p>
       <strong>나:</strong> 큰 계정에서 야간 내보내기가 시간 초과로 끝나. 느린 부분을 찾아 고쳐 줘. CSV 형식은 지금
       그대로 둬야 해. 고치기 전후 시간을 담아 PR을 열어 줘.
@@ -89,8 +94,8 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
     Windows에서는 WSL 없이 <a href={`${repository}/releases/latest/download/cataly-windows-x64-setup.exe`}>Cataly 설치 파일(.exe)</a>을 받아 바로 설치할 수 있습니다.
   </p>
   <ul>
-    <li><a href="/ko/docs/quickstart/">빠른 시작: 설치, 처음 설정, 동작 확인</a></li>
-    <li><a href="/docs/quickstart/" hreflang="en">Quickstart (영어)</a></li>
+    <li><a href="/ko/docs/quickstart/#처음-설정">채팅 봇 연결과 첫 설정</a></li>
+    <li><a href="/ko/docs/quickstart/#동작-확인">첫 요청 보내기와 실행 상태 확인</a></li>
     <li><a href="/ko/docs/lanes/">작업 세션과 완료 조건 검사</a></li>
     <li><a href="/ko/faq/">자주 묻는 질문: 비용, 권한, 지원 환경</a></li>
     <li><a href={readmeKo}>GitHub의 한국어 README</a></li>

@@ -1,7 +1,7 @@
 ---
 import { getImage } from "astro:assets";
 import openingArt from "cataly-website-design/assets/cataly-opening.webp";
-import { license, pagePaths, repository, type PageMeta as Props } from "../site";
+import { license, npmPackage, pagePaths, repository, type PageMeta as Props } from "../site";
 
 const { title, description, lang, questions } = Astro.props;
 const site = Astro.site!;
@@ -38,7 +38,7 @@ const structuredData = {
       "@type": "SoftwareApplication", ...software, ...brand,
       applicationCategory: "DeveloperApplication",
       operatingSystem: ["Windows 11 (x64)", "macOS", "Linux"],
-      license, sameAs: repository, publisher,
+      license, sameAs: [repository, npmPackage], publisher,
       ...(home && {
         description, image: imageUrl, isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

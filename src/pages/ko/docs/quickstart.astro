@@ -1,21 +1,24 @@
 ---
 import DocLayout from "../../../layouts/DocLayout.astro";
-import { repository } from "../../../site";
+import { npmPackage, repository } from "../../../site";
 
 const readmeKo = `${repository}/blob/main/README.ko.md`;
 ---
 
 <DocLayout
-  title="카탈리(Cataly) 설치 방법 — Windows 11, macOS, Linux 빠른 시작"
-  description="Windows 11(x64), Linux, macOS에 Cataly를 설치하고 Discord, Telegram, Slack 방을 내 컴퓨터의 OMP 세션과 연결한 뒤 정상 작동을 확인하는 방법입니다."
+  title="카탈리(Cataly) 다운로드 및 설치 — Windows 11, macOS, Linux"
+  description="카탈리 공식 Windows 11 설치 파일과 macOS·Linux 설치 명령을 제공합니다. OMP 설치 조건부터 디스코드 봇 연결, 첫 요청과 문제 해결까지 단계별로 안내합니다."
   lang="ko"
 >
-  <h1>카탈리 설치와 첫 설정</h1>
+  <h1>카탈리 다운로드 및 설치</h1>
   <p>
-    <a href="#windows">Windows 11(x64)</a>에서는 Cataly Setup으로 설치하고 Discord를 연결하세요.
-    Linux와 macOS에서는 <a href="#설치">Cataly를 설치</a>한 뒤 <code>cataly setup</code>을 실행하세요.
-    연결이 끝나면 <code>#cataly</code>에 첫 요청을 보내면 됩니다.
+    <a href="/ko/">카탈리(Cataly)</a>를 코드가 있는 컴퓨터에 설치하고 디스코드, 텔레그램 또는 슬랙에서 첫 요청을 보내세요.
   </p>
+  <ul>
+    <li><a href="#windows">Windows 11(x64) 설치 파일과 Discord 연결 방법</a></li>
+    <li><a href="#linux-macos">macOS·Linux 설치 스크립트</a></li>
+    <li><a href="#npm">npm</a> 또는 <a href="#bun">Bun</a>으로 설치</li>
+  </ul>
 
   <p>
     이 안내는 <a href={`${repository}/releases/latest`}>최신 릴리스</a>의 <a href={readmeKo}>한국어 README</a>를 따릅니다. 둘이 다르면 README와 릴리스 노트가 맞습니다.
@@ -66,16 +69,16 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
     OMP가 없으면 설치 마법사에서 함께 설치할 수 있습니다. WSL, npm, 관리자 권한은 필요 없습니다.
     연결이 끝나면 <a href="#동작-확인">동작을 확인하세요</a>.
   </p>
-  <h3>설치 스크립트(Linux, macOS)</h3>
+  <h3 id="linux-macos">설치 스크립트(Linux, macOS)</h3>
   <pre><code>curl -fsSL https://raw.githubusercontent.com/vntrevx/Cataly/main/install.sh | sh</code></pre>
   <p>
     <code>install.sh</code>는 최신 정식 릴리스를 받아 해시와 서명을 확인한 뒤 <code>~/.local/bin</code>에 <code>cataly</code>를 설치합니다.
   </p>
-  <h3>npm</h3>
+  <h3 id="npm">npm</h3>
   <pre><code>npm install --global cataly</code></pre>
-  <h3>Bun</h3>
+  <h3 id="bun">Bun</h3>
   <pre><code>bun add --global cataly</code></pre>
-  <p>npm과 Bun은 <code>cataly</code> 패키지로 같은 실행 파일을 설치합니다.</p>
+  <p>npm과 Bun은 <a href={npmPackage} hreflang="en">카탈리 공식 npm 패키지</a>로 같은 실행 파일을 설치합니다.</p>
 
   <h2 id="처음-설정">명령줄에서 처음 설정하기</h2>
   <pre><code>cataly setup</code></pre>

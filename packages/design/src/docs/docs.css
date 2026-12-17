@@ -103,6 +103,14 @@
 .doc :is(th, td) { padding: var(--space-ms) var(--space-md) var(--space-ms) 0; border-bottom: var(--component-line) solid var(--color-paper-mark); text-align: left; vertical-align: top; }
 .doc th { font-weight: var(--type-small-weight); color: var(--color-paper-quiet); }
 .doc td:first-child { white-space: nowrap; }
+/* Keep timestamps and status names intact in the work history. */
+.doc table:has(th:nth-child(3)) :is(th, td):nth-child(-n+2) {
+  width: 1%;
+  white-space: nowrap;
+  padding-right: var(--space-ms);
+  font-variant-numeric: tabular-nums;
+}
+.doc :is(th, td):last-child { padding-right: 0; overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------ footer */
 .doc-foot {

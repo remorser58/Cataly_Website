@@ -1,0 +1,97 @@
+---
+import { getImage } from "astro:assets";
+import openingArt from "cataly-website-design/assets/cataly-opening.webp";
+import { license, pagePaths, repository, type PageMeta as Props } from "../site";
+
+const { title, description, lang, questions } = Astro.props;
+const site = Astro.site!;
+const absolute = (path: string) => new URL(path, site).href;
+const paths = pagePaths(Astro.url.pathname);
+const canonical = absolute(paths[lang]);
+const home = paths.en === "/";
+const collection = paths.en === "/examples/";
+const article = !home && !collection && !questions;
+const korean = lang === "ko";
+const image = await getImage({ src: openingArt, width: 1200, height: 630, fit: "cover", position: "attention", format: "jpeg", quality: 85 });
+const imageUrl = absolute(image.src);
+const imageAlt = korean ? "붉은 눈의 카탈리가 해 질 녘 도시를 내려다보는 모습" : "Cataly with crimson eyes, overlooking a city at dusk";
+
+// The translations describe the same project, not separate apps or publishers.
+const brand = { name: "Cataly", alternateName: "카탈리", url: site.href };
+const publisher = { "@id": absolute("/#organization") };
+const website = { "@id": absolute("/#website") };
+const software = { "@id": absolute("/#software") };
+const page = { "@id": `${canonical}#webpage` };
+const crumbs = [
+  { name: korean ? "카탈리" : "Cataly", item: absolute(korean ? "/ko/" : "/") },
+  ...(!collection && paths.en.startsWith("/examples/")
+    ? [{ name: korean ? "사례" : "Examples", item: absolute(korean ? "/ko/examples/" : "/examples/") }]
+    : []),
+  { name: title, item: canonical },
+];
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", ...website, ...brand, inLanguage: ["en", "ko"], publisher },
+    { "@type": "Organization", ...publisher, ...brand, logo: absolute("/apple-touch-icon.png") },
+    {
+      "@type": "SoftwareApplication", ...software, ...brand,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: ["Windows 11 (x64)", "macOS", "Linux"],
+      license, sameAs: repository, publisher,
+      ...(home && {
+        description, image: imageUrl, isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        downloadUrl: `${repository}/releases/latest`,
+        installUrl: absolute(korean ? "/ko/docs/quickstart/" : "/docs/quickstart/"),
+      }),
+    },
+    {
+      "@type": questions ? "FAQPage" : collection ? "CollectionPage" : "WebPage",
+      ...page, url: canonical, name: title, description, inLanguage: lang, isPartOf: website, about: software,
+      ...(home ? { mainEntity: software } : {
+        breadcrumb: {
+          "@type": "BreadcrumbList",
+          itemListElement: crumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb })),
+        },
+      }),
+      ...(article && { mainEntity: {
+        "@type": "TechArticle", headline: title, description, inLanguage: lang,
+        mainEntityOfPage: page, about: software, publisher, image: imageUrl,
+      } }),
+      ...(questions && { mainEntity: questions.map(({ id, question, answer }) => ({
+        "@type": "Question", "@id": `${canonical}#${id}`, name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })) }),
+    },
+  ],
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href={canonical} />
+<link rel="alternate" hreflang="en" href={absolute(paths.en)} />
+<link rel="alternate" hreflang="ko" href={absolute(paths.ko)} />
+<link rel="alternate" hreflang="x-default" href={absolute(paths.en)} />
+<link rel="icon" type="image/svg+xml" href="/cataly.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<meta property="og:type" content={article ? "article" : "website"} />
+<meta property="og:site_name" content="Cataly" />
+<meta property="og:locale" content={korean ? "ko_KR" : "en_US"} />
+<meta property="og:locale:alternate" content={korean ? "en_US" : "ko_KR"} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content={String(image.attributes.width)} />
+<meta property="og:image:height" content={String(image.attributes.height)} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={imageAlt} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}></script>

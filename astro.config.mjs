@@ -39,7 +39,7 @@ async function* indexFiles(dir, prefix = "") {
 }
 
 /**
- * Writes sitemap.xml from the built pages, so every page is listed without a hand-kept list.
+ * Build the sitemap and llms.txt from the same indexable pages.
  * A page is left out when its <meta name="robots"> says noindex, or its canonical names another URL.
  * Error pages (404.html) are not index.html files and never listed.
  * Pages declaring <link rel="alternate" hreflang> carry the same alternates in the sitemap.
@@ -64,9 +64,33 @@ const sitemap = () => ({
         const alternates = links
           .filter((attrs) => attrs.rel?.toLowerCase() === "alternate" && attrs.hreflang && attrs.href)
           .map((attrs) => ({ hreflang: attrs.hreflang, href: new URL(attrs.href, loc).href }));
-        entries.push({ loc: loc.href, alternates });
+        const title = meta.find((attrs) => attrs.property === "og:title")?.content;
+        const description = meta.find((attrs) => attrs.name === "description")?.content;
+        entries.push({ loc: loc.href, alternates, title, description });
       }
       entries.sort((a, b) => a.loc.localeCompare(b.loc));
+      const pages = new Map(entries.map((entry) => [entry.loc, entry]));
+      for (const { loc, alternates } of entries) {
+        for (const { href } of alternates) {
+          if (!pages.get(href)?.alternates.some((link) => link.href === loc)) {
+            throw new Error(`Missing reciprocal language link: ${loc} ↔ ${href}`);
+          }
+        }
+      }
+
+      const guide = ["# Cataly (카탈리)"];
+      const summary = pages.get(`${site}/`)?.description;
+      if (summary) guide.push("", `> ${summary}`);
+      for (const [language, heading] of [["en", "English"], ["ko", "한국어"]]) {
+        guide.push("", `## ${heading}`, "");
+        for (const { loc, alternates, title, description } of entries) {
+          if (alternates.some((link) => link.hreflang === language && link.href === loc)) {
+            guide.push(`- [${title ?? loc}](${loc})${description ? `: ${description}` : ""}`);
+          }
+        }
+      }
+      await writeFile(new URL("llms.txt", dir), `${guide.join("\n")}\n`);
+
       const hasAlternates = entries.some((entry) => entry.alternates.length > 0);
       const urls = entries.map(({ loc, alternates }) =>
         [

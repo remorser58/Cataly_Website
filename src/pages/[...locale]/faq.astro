@@ -1,0 +1,117 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+import { repository } from "../../site";
+
+export function getStaticPaths() {
+  return [{ params: { locale: undefined } }, { params: { locale: "ko" } }];
+}
+
+const lang = Astro.params.locale === "ko" ? "ko" : "en";
+const release = `${repository}/blob/v0.2.25`;
+const copy = {
+  en: {
+    title: "Cataly FAQ: requirements, costs, privacy and permissions",
+    heading: "Cataly FAQ",
+    description: "Do you need OMP or WSL to run Cataly? Find out what runs on your computer, which services can cost money and how Cataly verifies code changes.",
+    source: "Product reference: Cataly v0.2.25 README",
+    readme: `${release}/README.md`,
+    questions: [
+      {
+        id: "what-is-cataly", question: "What is Cataly?",
+        answer: "Cataly is an open-source AI coding agent that connects Discord, Telegram or Slack to oh-my-pi (OMP) on your computer. You ask for a change in chat and get the results back in the room or thread.",
+        href: `${release}/README.md#how-it-works`, label: "How Cataly handles a request",
+      },
+      {
+        id: "cost", question: "Is Cataly free?",
+        answer: "Cataly itself is free under the MIT License. Your model provider may charge for API use. Optional Discord voice calls use a paid API key or voice quota from an eligible Codex subscription. Text chat does not require a voice key.",
+        href: "/docs/quickstart/#voice", label: "Voice providers and daily limits",
+      },
+      {
+        id: "requirements", question: "Can I use Cataly without OMP?",
+        answer: "No. Cataly runs your own installation of oh-my-pi (OMP) 19.1.1 or newer. You also need a bot for your chat service. Windows Setup can install OMP if you don’t already have it.",
+        href: "/docs/quickstart/#requirements", label: "Installation requirements",
+      },
+      {
+        id: "windows", question: "Does Cataly need WSL on Windows?",
+        answer: "No. Cataly runs natively on Windows 11 (x64). Open Cataly Setup, select Install, then Connect Discord. The installer needs neither administrator rights nor npm. Cataly also runs on Linux and macOS on x64 or arm64.",
+        href: "/docs/quickstart/#windows", label: "Download and install Cataly on Windows",
+      },
+      {
+        id: "privacy", question: "Does everything stay on my computer?",
+        answer: "No. The Cataly hub and OMP sessions run on your computer, but messages and replies pass through your chat service. If you connect another computer as an SSH worker, you can run a work session there instead.",
+        href: "/docs/lanes/#lanes-on-other-machines", label: "How remote workers run tasks",
+      },
+      {
+        id: "approval", question: "Will Cataly ask before every action?",
+        answer: "No. Cataly follows your OMP permissions. Browser and computer actions may run without a prompt. Cataly does not spend money, delete, publish, merge or deploy on its own. If OMP asks for approval, you can reply in chat.",
+        href: `${release}/README.md#you-decide`, label: "Approval settings and limits",
+      },
+      {
+        id: "verification", question: "How can I tell whether a code change is finished?",
+        answer: "Cataly checks the work against the agreed conditions and lists what it could not verify. For example, in Cataly PR #448, uncommitted changes prevented the first completion claim from being accepted. The public record shows the checks, CI run and merge commit.",
+        href: "/examples/lane-alerts/#done-checks", label: "Inspect the checks for PR #448",
+      },
+    ],
+  },
+  ko: {
+    title: "카탈리(Cataly) 자주 묻는 질문 — 설치 조건, 비용, 데이터와 권한",
+    heading: "카탈리 자주 묻는 질문",
+    description: "카탈리를 쓰려면 OMP나 WSL이 필요한가요? 내 컴퓨터에서 실행되는 작업, 별도 요금이 드는 기능, 코드 변경을 검증하는 방법을 확인하세요.",
+    source: "제품 정보 출처: Cataly v0.2.25 한국어 README",
+    readme: `${release}/README.ko.md`,
+    questions: [
+      {
+        id: "what-is-cataly", question: "카탈리(Cataly)는 어떤 도구인가요?",
+        answer: "카탈리는 디스코드, 텔레그램, 슬랙을 내 컴퓨터의 oh-my-pi(OMP)와 연결하는 오픈소스 AI 코딩 에이전트입니다. 채팅으로 코드 수정을 요청하면 같은 대화방이나 스레드에서 결과를 받습니다.",
+        href: "/ko/#작동-방식", label: "요청이 처리되는 과정",
+      },
+      {
+        id: "cost", question: "카탈리는 무료인가요?",
+        answer: "카탈리 자체는 MIT 라이선스로 무료로 쓸 수 있습니다. 다만 모델 제공업체가 API 사용료를 청구할 수 있습니다. 디스코드 음성 통화를 켜면 API 요금이 발생하거나 음성 기능을 지원하는 Codex 구독의 사용량이 차감됩니다. 텍스트 채팅에는 음성용 키가 필요 없습니다.",
+        href: "/ko/docs/quickstart/#voice", label: "음성 통화 제공업체와 하루 한도",
+      },
+      {
+        id: "requirements", question: "OMP 없이도 카탈리를 쓸 수 있나요?",
+        answer: "아니요. 카탈리는 내 컴퓨터에 설치된 oh-my-pi(OMP) 19.1.1 이상을 사용합니다. 채팅 서비스에 연결할 봇도 필요합니다. Windows 설치 마법사에서는 OMP가 없으면 함께 설치할 수 있습니다.",
+        href: "/ko/docs/quickstart/#요구-사항", label: "설치 전 준비 사항",
+      },
+      {
+        id: "windows", question: "윈도우에서 카탈리를 쓰려면 WSL이 필요한가요?",
+        answer: "아니요. Windows 11(x64)에서는 WSL 없이 실행됩니다. Cataly Setup을 열어 Install, Connect Discord를 차례로 선택하세요. 관리자 권한이나 npm도 필요 없습니다. Linux와 macOS에서는 x64와 arm64를 지원합니다.",
+        href: "/ko/docs/quickstart/#windows", label: "Windows 설치 파일과 설정 방법",
+      },
+      {
+        id: "privacy", question: "모든 데이터가 내 컴퓨터에만 남나요?",
+        answer: "아니요. 카탈리 허브와 OMP 세션은 내 컴퓨터에서 실행되지만 요청과 답변은 사용하는 채팅 서비스를 거칩니다. 다른 컴퓨터를 SSH 워커로 연결했다면 그곳에서 작업 세션을 실행할 수도 있습니다.",
+        href: "/ko/docs/lanes/#lanes-on-other-machines", label: "다른 컴퓨터에서 작업 실행하기",
+      },
+      {
+        id: "approval", question: "카탈리는 모든 동작을 실행하기 전에 승인을 받나요?",
+        answer: "아니요. OMP 권한 설정에 따라 브라우저나 컴퓨터를 조작할 때 확인을 생략할 수 있습니다. 카탈리는 사용자 지시 없이 결제, 삭제, 공개, 병합, 배포를 하지 않습니다. OMP가 승인을 요청하면 채팅에서 답할 수 있습니다.",
+        href: "/ko/#통제권", label: "카탈리의 권한과 승인 방식",
+      },
+      {
+        id: "verification", question: "코드 수정이 끝났는지 어떻게 확인하나요?",
+        answer: "카탈리는 작업을 시작할 때 정한 완료 조건을 검사하고, 확인하지 못한 항목은 따로 알려줍니다. 실제로 카탈리 PR #448에서는 커밋하지 않은 변경이 남아 있어 첫 완료 보고를 반려했습니다. 공개 기록에서 검사 내역과 CI 결과, 병합 커밋을 확인할 수 있습니다.",
+        href: "/ko/examples/lane-alerts/#done-checks", label: "PR #448의 완료 검사 기록",
+      },
+    ],
+  },
+}[lang];
+---
+
+<DocLayout lang={lang} title={copy.title} description={copy.description} questions={copy.questions}>
+  <h1>{copy.heading}</h1>
+  <p>{copy.description}</p>
+  <ul>
+    {copy.questions.map(({ id, question }) => <li><a href={`#${id}`}>{question}</a></li>)}
+  </ul>
+  {copy.questions.map(({ id, question, answer, href, label }) => (
+    <Fragment>
+      <h2 id={id}>{question}</h2>
+      <p>{answer}</p>
+      <p><a href={href}>{label}</a></p>
+    </Fragment>
+  ))}
+  <aside><a href={copy.readme}>{copy.source}</a></aside>
+</DocLayout>

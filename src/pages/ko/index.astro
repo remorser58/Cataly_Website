@@ -1,20 +1,20 @@
 ---
 import DocLayout from "../../layouts/DocLayout.astro";
+import { repository } from "../../site";
 
-const repository = "https://github.com/vntrevx/Cataly";
 const readmeKo = `${repository}/blob/main/README.ko.md`;
 ---
 
 <DocLayout
-  title="Cataly 소개: 채팅으로 맡기고 검사 결과로 받는 오픈소스 AI 팀원"
-  description="Cataly는 Discord, Telegram, Slack 방을 내 컴퓨터의 OMP 코딩 세션과 이어 주는 오픈소스 도구입니다. 레인이 작업하고, 완료 조건을 검사한 결과로 답합니다."
+  title="카탈리(Cataly) — 디스코드·텔레그램·슬랙에서 쓰는 오픈소스 AI 코딩 에이전트"
+  description="카탈리(Cataly)는 Discord, Telegram, Slack을 내 컴퓨터의 oh-my-pi(OMP)와 연결합니다. 채팅으로 코드 수정을 요청하고 변경 내용과 검사 결과를 같은 대화에서 확인하세요."
   lang="ko"
-  alternates={{ en: "/", ko: "/ko/" }}
 >
-  <h1>채팅으로 맡기면, 작업은 내 컴퓨터에서 돌고 증거와 함께 돌아옵니다</h1>
+  <h1>카탈리란 무엇인가요?</h1>
   <p>
-    Cataly(카탈리)는 Discord, Telegram, Slack 방을 내 컴퓨터의 <a href="https://omp.sh" hreflang="en">OMP</a> 코딩 세션과 이어 주는 오픈소스 AI 팀원입니다. 필요한 것과 바뀌면 안 되는 것을 말하면, 추적하는 세션에
-    작업을 맡기고 작업이 끝났음을 보여 주는 검사 결과로 답합니다.
+    카탈리(Cataly)는 디스코드, 텔레그램, 슬랙에서 쓰는 오픈소스 AI 코딩 에이전트입니다.
+    채팅으로 코드 수정을 요청하면 내 컴퓨터의 <a href="https://omp.sh" hreflang="en">oh-my-pi(OMP)</a>가
+    작업하고, 카탈리가 변경 내용과 검사 결과를 대화방에 보냅니다.
   </p>
 
   <h2 id="어디서-실행되나요">Cataly는 어디서 실행되나요?</h2>
@@ -28,32 +28,30 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
   <ol>
     <li>
       <strong>요청을 받습니다.</strong> 홈 방(설정 후 <code>#cataly</code>)에 글을 쓰면, 내 컴퓨터에서 도는
-      Cataly 허브가 답장 맥락과 함께 리드에게 전달합니다.
+      Cataly 허브가 대화 내용을 OMP 세션에 전달합니다.
     </li>
     <li>
-      <strong>리드가 맡습니다.</strong> 리드는 오래 이어지는 OMP 세션 하나입니다. 간단한 요청은 직접 처리하고,
-      긴 작업은 <strong>레인</strong>을 엽니다. 레인은 자기 작업 폴더(worktree)를 가진 또 하나의 OMP 세션으로,
-      브리프와 "PR이 머지됨", "이 명령이 성공함" 같은 <strong>완료 조건</strong>을 받습니다. 레인마다 스레드가
-      하나씩 생깁니다.
+      <strong>OMP가 작업합니다.</strong> 대부분의 요청은 기존 대화 세션이 처리합니다. 별도 스레드나 다른
+      컴퓨터가 필요하거나 재시작 후에도 이어갈 일이라면 <a href="/ko/docs/lanes/">작업 세션(이전 명칭: 레인)</a>을
+      엽니다. 코드를 따로 편집해야 할 때는 별도 작업 폴더(Git worktree)를 씁니다.
     </li>
     <li>
-      <strong>레인이 작업하고 보고합니다.</strong> 레인은 동시에 여러 개 돌 수 있고, 재시작이나 업데이트 뒤에도
-      세션을 이어가서 하던 곳부터 계속합니다.
+      <strong>결과를 보냅니다.</strong> 작업 세션마다 스레드가 있어 여러 작업을 동시에 진행할 수 있습니다.
+      재시작이나 업데이트 후에도 실행 중이던 세션은 이어지고, 일시 정지한 세션은 그대로 멈춰 있습니다.
     </li>
     <li>
-      <strong>완료를 검증합니다.</strong> 레인이 끝났다고 말하는 것은 증거가 아닙니다. Cataly가 완료 조건을 직접
-      확인하고, 통과한 것과 아직 확인 못 한 것을 알려줍니다.
+      <strong>완료를 검증합니다.</strong> Cataly는 명령 실행이나 PR 병합 여부처럼 확인할 수 있는 완료 조건을
+      검사하고, 통과한 항목과 아직 확인하지 못한 항목을 구분해 알려줍니다.
     </li>
   </ol>
   <p>
     대화와 별도로 상태 방(<code>#cataly-ops</code>)에는 실시간 상황판이 하나 있습니다. 서버 부하, 세션, 제공자
-    사용량, 감시 작업 상태를 보여줍니다. 레인의 작동 방식은 <a href="/docs/lanes/" hreflang="en">레인 문서(영어)</a>에
-    더 자세히 있습니다.
+    사용량, 감시 작업 상태를 보여줍니다.
   </p>
 
   <h2 id="요청-예시">요청 하나가 끝날 때까지</h2>
   <blockquote>
-    <p><strong>README에 실린 설명용 예시이며, 실제 작업 기록이 아닙니다.</strong></p>
+    <p><strong>아래는 설명용 예시입니다.</strong> 실제 작업은 <a href="/ko/examples/lane-alerts/">알림 오류를 고친 PR #448 기록</a>에서 확인하세요.</p>
     <p>
       <strong>나:</strong> 큰 계정에서 야간 내보내기가 시간 초과로 끝나. 느린 부분을 찾아 고쳐 줘. CSV 형식은 지금
       그대로 둬야 해. 고치기 전후 시간을 담아 PR을 열어 줘.
@@ -74,16 +72,15 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
   <h2 id="통제권">통제권은 사용자에게</h2>
   <ul>
     <li>
-      Cataly는 사용자의 계정, OMP, 권한으로 일합니다. 한 번 말하면 리드가 다시 묻지 않고 실행합니다. 스스로는
-      돈을 쓰거나, 지우거나, 공개하거나, 머지하거나, 배포하지 않습니다. 사용자가 쓰지 않은 글은 지시로 받아들이지
-      않습니다.
+      Cataly는 사용자의 계정과 권한으로 일합니다. 사용자의 지시 없이 결제, 삭제, 공개, 병합, 배포를
+      하지 않습니다. 사용자가 쓰지 않은 글은 지시로 받아들이지 않습니다.
     </li>
     <li>승인은 OMP 자체 설정을 따릅니다. OMP가 물을 때만 방에 버튼으로 질문이 오고, 글로 답해도 됩니다.</li>
     <li>
       설치만으로는 아무것도 실행하거나 설정하지 않습니다. <code>cataly setup</code>은 요약을 보여주고, 사용자가
       승인하기 전에는 아무것도 바꾸지 않습니다.
     </li>
-    <li>음성은 켜기 전까지 꺼져 있고, 사용자의 OpenAI 키를 씁니다.</li>
+    <li>Discord 음성 통화는 선택 사항이며, API 요금이나 구독 사용량이 발생합니다. <a href="/ko/faq/#cost">비용 안내</a></li>
   </ul>
 
   <h2 id="시작하기">시작하기</h2>
@@ -94,7 +91,8 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
   <ul>
     <li><a href="/ko/docs/quickstart/">빠른 시작: 설치, 처음 설정, 동작 확인</a></li>
     <li><a href="/docs/quickstart/" hreflang="en">Quickstart (영어)</a></li>
-    <li><a href="/docs/lanes/" hreflang="en">How Cataly lanes work (영어)</a></li>
+    <li><a href="/ko/docs/lanes/">작업 세션과 완료 조건 검사</a></li>
+    <li><a href="/ko/faq/">자주 묻는 질문: 비용, 권한, 지원 환경</a></li>
     <li><a href={readmeKo}>GitHub의 한국어 README</a></li>
     <li><a href={`${repository}/releases/latest`}>최신 릴리스</a></li>
   </ul>

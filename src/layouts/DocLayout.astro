@@ -1,85 +1,31 @@
 ---
-import { getImage } from "astro:assets";
 import "cataly-website-design/docs.css";
 import { tokens } from "cataly-website-design/tokens";
-import openingArt from "cataly-website-design/assets/cataly-opening.webp";
+import SiteHead from "../components/SiteHead.astro";
+import { license, pagePaths, repository, type PageMeta as Props } from "../site";
 
-interface Props {
-  title: string;
-  description: string;
-  lang: "en" | "ko";
-  alternates?: { en?: string; ko?: string };
-  noindex?: boolean;
-}
-
-type Link = { href: string; label: string; hreflang?: string };
-
-const { title, description, lang, alternates, noindex = false } = Astro.props;
-const site = Astro.site!;
-const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
-const canonical = new URL(path, site);
-const absolute = (href: string) => new URL(href, site).href;
-
-// The same social card as the homepage: the opening art, cropped to 1200×630.
-const socialImageWidth = 1200;
-const socialImageHeight = 630;
-const socialImage = await getImage({ src: openingArt, width: socialImageWidth, height: socialImageHeight, fit: "cover", position: "attention", format: "jpeg", quality: 85 });
-const socialImageUrl = new URL(socialImage.src, canonical).href;
-
-const repository = "https://github.com/vntrevx/Cataly";
+const { lang } = Astro.props;
+const paths = pagePaths(Astro.url.pathname);
+const other = lang === "ko" ? "en" : "ko";
+const nav = [
+  { path: "/", en: "Home", ko: "소개" },
+  { path: "/docs/quickstart/", en: "Quickstart", ko: "빠른 시작" },
+  { path: "/docs/lanes/", en: "Work sessions", ko: "작업 세션" },
+  { path: "/examples/", en: "Examples", ko: "사례" },
+  { path: "/faq/", en: "FAQ", ko: "자주 묻는 질문" },
+];
 const copy = {
   en: {
-    locale: "en_US",
-    imageAlt: "Cataly with crimson eyes, overlooking a city at dusk",
-    skip: "Skip to content",
-    navLabel: "Documentation",
-    home: "/",
-    nav: [
-      { href: "/", label: "Home" },
-      { href: "/docs/quickstart/", label: "Quickstart" },
-      { href: "/docs/lanes/", label: "Lanes" },
-      { href: "/examples/", label: "Examples" },
-    ] as Link[],
-    switch: { href: alternates?.ko ?? "/ko/", label: "한국어", lang: "ko" },
-    legal: "Cataly is open source under the GNU AGPL 3.0. It runs on oh-my-pi (OMP), installed separately.",
-    links: [
-      { href: repository, label: "Cataly on GitHub" },
-      { href: `${repository}/releases/latest`, label: "Latest release" },
-      { href: `${repository}/blob/main/LICENSE`, label: "License (AGPL-3.0)" },
-      { href: `${repository}/issues`, label: "Report a problem" },
-    ],
+    skip: "Skip to content", nav: "Documentation", switch: "한국어",
+    legal: "Cataly is open source under the MIT License. It runs on oh-my-pi (OMP).",
+    github: "Cataly on GitHub", releases: "Latest release", license: "MIT License", issues: "Report a problem",
   },
   ko: {
-    locale: "ko_KR",
-    imageAlt: "붉은 눈의 Cataly가 해 질 녘 도시를 내려다보는 모습",
-    skip: "본문으로 건너뛰기",
-    navLabel: "문서",
-    home: "/ko/",
-    nav: [
-      { href: "/ko/", label: "소개" },
-      { href: "/ko/docs/quickstart/", label: "빠른 시작" },
-      { href: "/docs/lanes/", label: "레인 (영어)", hreflang: "en" },
-      { href: "/examples/", label: "사례 (영어)", hreflang: "en" },
-    ] as Link[],
-    switch: { href: alternates?.en ?? "/", label: "English", lang: "en" },
-    legal: "Cataly는 GNU AGPL 3.0 오픈소스이며, 별도로 설치하는 oh-my-pi (OMP) 위에서 돌아갑니다.",
-    links: [
-      { href: repository, label: "GitHub 저장소" },
-      { href: `${repository}/releases/latest`, label: "최신 릴리스" },
-      { href: `${repository}/blob/main/LICENSE`, label: "라이선스 (AGPL-3.0)" },
-      { href: `${repository}/issues`, label: "문제 알리기" },
-    ],
+    skip: "본문으로 건너뛰기", nav: "문서", switch: "English",
+    legal: "카탈리(Cataly)는 oh-my-pi(OMP)로 동작하는 MIT 라이선스 오픈소스 소프트웨어입니다.",
+    github: "GitHub 저장소", releases: "최신 릴리스", license: "MIT 라이선스", issues: "문제 알리기",
   },
 }[lang];
-
-const hreflangs = alternates
-  ? [
-      ...(alternates.en ? [{ hreflang: "en", href: absolute(alternates.en) }] : []),
-      ...(alternates.ko ? [{ hreflang: "ko", href: absolute(alternates.ko) }] : []),
-      ...(alternates.en ? [{ hreflang: "x-default", href: absolute(alternates.en) }] : []),
-    ]
-  : [];
-const otherLocale = lang === "en" ? (alternates?.ko ? "ko_KR" : null) : (alternates?.en ? "en_US" : null);
 ---
 
 <!doctype html>
@@ -87,42 +33,19 @@ const otherLocale = lang === "en" ? (alternates?.ko ? "ko_KR" : null) : (alterna
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
     <meta name="theme-color" content={tokens.colors.paper} />
-    <link rel="canonical" href={canonical.href} />
-    {hreflangs.map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href} />)}
-    <link rel="icon" type="image/svg+xml" href="/cataly.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="Cataly" />
-    <meta property="og:locale" content={copy.locale} />
-    {otherLocale && <meta property="og:locale:alternate" content={otherLocale} />}
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical.href} />
-    <meta property="og:image" content={socialImageUrl} />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content={String(socialImageWidth)} />
-    <meta property="og:image:height" content={String(socialImageHeight)} />
-    <meta property="og:image:alt" content={copy.imageAlt} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={socialImageUrl} />
-    <meta name="twitter:image:alt" content={copy.imageAlt} />
+    <SiteHead {...Astro.props} />
   </head>
   <body class="doc-site">
     <a class="doc-skip" href="#content">{copy.skip}</a>
     <header class="doc-bar">
-      <a class="doc-brand" href={copy.home}>Cataly</a>
-      <nav aria-label={copy.navLabel}>
+      <a class="doc-brand" href={pagePaths("/")[lang]}>Cataly</a>
+      <nav aria-label={copy.nav}>
         <ul>
-          {copy.nav.map(({ href, label, hreflang }) => (
-            <li><a href={href} hreflang={hreflang} aria-current={href === path ? "page" : undefined}>{label}</a></li>
+          {nav.map((link) => (
+            <li><a href={pagePaths(link.path)[lang]} aria-current={link.path === paths.en ? "page" : undefined}>{link[lang]}</a></li>
           ))}
-          <li><a href={copy.switch.href} hreflang={copy.switch.lang} lang={copy.switch.lang}>{copy.switch.label}</a></li>
+          <li><a href={paths[other]} hreflang={other} lang={other}>{copy.switch}</a></li>
         </ul>
       </nav>
     </header>
@@ -132,7 +55,10 @@ const otherLocale = lang === "en" ? (alternates?.ko ? "ko_KR" : null) : (alterna
     <footer class="doc-foot">
       <p>{copy.legal}</p>
       <ul>
-        {copy.links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+        <li><a href={repository}>{copy.github}</a></li>
+        <li><a href={`${repository}/releases/latest`}>{copy.releases}</a></li>
+        <li><a href={license}>{copy.license}</a></li>
+        <li><a href={`${repository}/issues`}>{copy.issues}</a></li>
       </ul>
     </footer>
   </body>

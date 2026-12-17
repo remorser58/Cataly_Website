@@ -1,66 +1,12 @@
 ---
-import { getImage } from "astro:assets";
+import SiteHead from "../components/SiteHead.astro";
 import { introGate, pageHtml } from "cataly-website-design/field-guide";
 import "cataly-website-design/styles.css";
 import { tokens } from "cataly-website-design/tokens";
-import openingArt from "cataly-website-design/assets/cataly-opening.webp";
 import wordmarkFont from "cataly-website-design/assets/bodoni-moda-latin-700.woff2?url";
 
-const title = "Cataly — an AI teammate for software work";
-const description = "Cataly is an open-source AI teammate for software work. Give it a goal in your Discord, Telegram or Slack room; it works in lanes and brings back evidence.";
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const socialImageWidth = 1200;
-const socialImageHeight = 630;
-const socialImage = await getImage({ src: openingArt, width: socialImageWidth, height: socialImageHeight, fit: "cover", position: "attention", format: "jpeg", quality: 85 });
-const socialImageUrl = new URL(socialImage.src, canonical).href;
-const socialImageAlt = "Cataly with crimson eyes, overlooking a city at dusk";
-const repository = "https://github.com/vntrevx/Cataly";
-// Google reads the site name, and the names people search for, from WebSite on the homepage.
-const name = "Cataly";
-const alternateName = ["카탈리"];
-const organizationId = new URL("#organization", canonical).href;
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": new URL("#website", canonical).href,
-      url: canonical.href,
-      name,
-      alternateName,
-      description,
-      inLanguage: "en",
-      publisher: { "@id": organizationId },
-    },
-    {
-      "@type": "Organization",
-      "@id": organizationId,
-      name,
-      alternateName,
-      url: canonical.href,
-      logo: new URL("/apple-touch-icon.png", canonical).href,
-      sameAs: [repository],
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": new URL("#software", canonical).href,
-      name,
-      alternateName,
-      description,
-      url: canonical.href,
-      image: socialImageUrl,
-      applicationCategory: "DeveloperApplication",
-      operatingSystem: "Linux, macOS, Windows 11 (x64)",
-      license: "https://www.gnu.org/licenses/agpl-3.0.html",
-      isAccessibleForFree: true,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      downloadUrl: `${repository}/releases/latest`,
-      installUrl: `${repository}#get-started`,
-      sameAs: [repository],
-      publisher: { "@id": organizationId },
-    },
-  ],
-};
+const title = "Cataly — Open-source AI coding agent for Discord, Telegram and Slack";
+const description = "Cataly connects Discord, Telegram and Slack to oh-my-pi (OMP) on your computer. Ask for code changes in chat and get the results and checks back in the thread.";
 ---
 
 <!doctype html>
@@ -68,36 +14,11 @@ const structuredData = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content={tokens.colors.canvas} />
-    <link rel="canonical" href={canonical.href} />
-    <link rel="alternate" hreflang="en" href={canonical.href} />
-    <link rel="alternate" hreflang="ko" href={new URL("/ko/", Astro.site).href} />
-    <link rel="alternate" hreflang="x-default" href={canonical.href} />
-    <link rel="icon" type="image/svg+xml" href="/cataly.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <SiteHead lang="en" title={title} description={description} />
     <!-- The wordmark (loader and opening) is the largest text in the first frame:
          loaded with the CSS, it never swaps in late and shifts the layout. -->
     <link rel="preload" href={wordmarkFont} as="font" type="font/woff2" crossorigin />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Cataly" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical.href} />
-    <meta property="og:image" content={socialImageUrl} />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content={String(socialImageWidth)} />
-    <meta property="og:image:height" content={String(socialImageHeight)} />
-    <meta property="og:image:alt" content={socialImageAlt} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={socialImageUrl} />
-    <meta name="twitter:image:alt" content={socialImageAlt} />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
     <!-- Decides before the first paint whether the first-visit loader plays. -->
     <script is:inline set:html={introGate}></script>
   </head>

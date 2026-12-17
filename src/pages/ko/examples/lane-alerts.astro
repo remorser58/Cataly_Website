@@ -1,0 +1,163 @@
+---
+import DocLayout from "../../../layouts/DocLayout.astro";
+
+const repository = "https://github.com/vntrevx/Cataly";
+const pr = `${repository}/pull/448`;
+const laneRecord = `${pr}#issuecomment-7340649790`;
+const reviewFirst = `${pr}#issuecomment-7311567806`;
+const reviewFollowUp = `${pr}#issuecomment-7311981199`;
+const prCommits = `${pr}/commits`;
+const prFiles = `${pr}/files`;
+const mergeCommit = `${repository}/commit/5b02e463332aadb78278feaf197f513e17689952`;
+const ciRun = `${repository}/actions/runs/46638024294`;
+const release = `${repository}/releases/tag/v0.2.10`;
+const sinceRelease = `${repository}/compare/v0.2.10...5b02e463332aadb78278feaf197f513e17689952`;
+const ciJobs = `${repository}/blob/main/CONTRIBUTING.md`;
+---
+
+<DocLayout
+  title="카탈리(Cataly) PR #448: 레인이 잘못된 정체 알림을 고친 과정"
+  description="카탈리(Cataly) PR #448은 작업 중에 잘못 뜨던 정체 알림을 고치고 알림을 레인 방으로 보냈습니다. 공개 레인 기록과 CI 통과 결과, 2026년 12월 1일 머지 커밋을 확인할 수 있습니다."
+  lang="ko"
+>
+  <h1>카탈리 레인이 잘못된 정체 알림을 고친 과정: PR #448</h1>
+  <p>
+    메인테이너의 카탈리(Cataly) 허브에서 <code>lane-alerts</code> 레인이 파일 편집도 작업 진척으로 인정하도록 바꿔 잘못된 정체 알림을 고쳤습니다.
+    알림은 해당 레인의 스레드나 방으로 먼저 보내도록 했습니다. <a href={ciRun}>CI가 통과</a>하자 메인테이너는
+    2026년 12월 1일 <a href={pr}>PR #448</a>을 <a href={mergeCommit}>머지</a>했고, PR에 <a href={laneRecord}>레인 기록</a>을 공개했습니다.
+  </p>
+
+  <h2 id="goal">목표</h2>
+  <p>
+    메인테이너는 Discord에서 다른 사용자도 편하게 쓸 수 있도록 레인 알림을 고치고, PR만 열고 머지하지는 말아 달라고 요청했습니다
+    (<a href={laneRecord}>레인 기록</a>). 리드는 ‘레인 방에서, 사용자의 언어로, 잘못된 정체 알림 없이’라는 목표로
+    <code>lane-alerts</code> 레인을 열었습니다. 레인은 별도의 Git 작업 폴더(worktree)에서
+    <code>anthropic/claude-opus-5-5</code> 모델로 작업했습니다(<a href={laneRecord}>레인 기록</a>).
+  </p>
+  <p>
+    <a href={pr}>PR 설명</a>에 따르면, 한 레인이 파일 30여 개를 편집하고 있었는데도 40분 뒤 홈 채널에 영어로 정체 알림이 왔습니다.
+    이 문제를 고치던 <code>lane-alerts</code> 레인에도 같은 방식으로 작업이 막혔다는 잘못된 알림이 왔습니다.
+    알림에는 ISO 형식 시각, 재알림 횟수, 세션 ID 원문, 단어 중간에서 끊긴 보고 내용, 리드에게 줄 조언까지 그대로 노출됐습니다.
+  </p>
+
+  <h2 id="constraints">지켜야 할 조건</h2>
+  <p><a href={laneRecord}>레인 브리프</a>와 <a href={pr}>PR 설명</a>에 명시된 조건입니다.</p>
+  <ul>
+    <li>실제로 작업을 멈춘 레인에는 계속 정체 알림을 보내야 합니다.</li>
+    <li>사용자의 언어로 알리는 데는 새 방식 대신 기존 리드 알림의 <code>notice</code> 필드 방식을 씁니다.</li>
+    <li>레인에 스레드나 방이 없거나, 메시지 전송이 실패했거나 성공 여부가 불분명하면 홈 방으로 보냅니다.</li>
+    <li><code>[lanes] owner_alerts</code> 설정의 의미를 유지합니다. 리드가 실행 중이 아니어도 보류된 레인의 알림은 사용자에게 전달돼야 합니다.</li>
+    <li>리드는 여전히 모든 알림을 받습니다. 구체적인 정보는 <code>Detail:</code> 필드에 담습니다.</li>
+    <li>처음 브리프에서는 PR을 열되 머지하지 말라고 했습니다.</li>
+  </ul>
+
+  <h2 id="what-the-lane-did">레인이 바꾼 것</h2>
+  <p>
+    <a href={pr}>PR 설명</a>, <a href={prCommits}>커밋 2개</a>, <a href={prFiles}>변경된 파일 29개</a>를 바탕으로 정리했습니다.
+  </p>
+  <ol>
+    <li>
+      <strong>알림을 보내는 방</strong>(새 파일 <code>src/lanes/alerts.rs</code>): 사용자에게 보내는 알림은 레인의 스레드에 올립니다.
+      스레드가 없으면 레인을 시작한 Discord 방에 올립니다. 둘 다 없거나 전송이 실패했거나 성공 여부가 불분명할 때만 홈 방으로 보냅니다.
+    </li>
+    <li>
+      <strong>알림 문구</strong>: 사용자가 설정한 언어(<code>[hub] language</code>)로 알기 쉽게 한두 문장으로 씁니다.
+      시각과 횟수, 세션 ID, 사유는 리드가 보는 이벤트의 <code>detail</code> 필드로 옮겼습니다.
+    </li>
+    <li>
+      <strong>정체·막힘 오탐 방지</strong>(<code>src/lanes/oversight.rs</code>, <code>git.rs</code>, <code>record.rs</code>):
+      Git HEAD와 변경된 파일의 경로, 크기, 수정 시각을 조합해 작업 상태를 비교합니다. 변화가 있으면 그때부터 진척 여부를 새로 판단합니다.
+      기존 방식은 <code>index.lock</code>을 잡아 레인의 <code>git commit</code>이 실패할 수 있어,
+      이제 <code>git --no-optional-locks status</code>로 상태를 읽습니다. 레인 기록에는 이 상태의 SHA-256 해시만 남깁니다.
+    </li>
+    <li>
+      <strong>리드의 질문과 대화</strong>(새 파일 <code>src/relay/discord/rooms.rs</code>): 특정 레인에 관한 질문은 그 레인의 방이나 스레드로 보냅니다.
+    </li>
+    <li>
+      <strong>테스트</strong>: <code>lanes::alerts</code>와 <code>lanes::oversight</code>에 단위 테스트를,
+      <code>tests/lanes.rs</code>와 <code>tests/discord_relay.rs</code>에 통합 테스트를 추가했습니다. 영어 문구가 그대로 나오는지 확인하던 기존 테스트도 수정했습니다.
+    </li>
+  </ol>
+
+  <h2 id="done-checks">머지 전후의 완료 조건 검사</h2>
+  <p>
+    카탈리 v0.2.25에서는 레인을 <a href="/ko/docs/lanes/#done-checks">작업 세션(work session)</a>이라고 부릅니다.
+    이 사례에서는 <a href={laneRecord}>당시 기록</a>에 맞춰 ‘레인’이라고 씁니다. 처음 브리프는 PR을 열어 두라는 요청이었으므로,
+    완료 조건을 통과하려면 다음 명령이 열린 PR의 번호를 출력해야 했습니다.
+  </p>
+  <pre><code>gh pr list --repo vntrevx/Cataly --head fix/lane-alert-routing --state open --json number --jq '.[0].number'</code></pre>
+  <p>
+    머지 전에 완료 보고가 두 번 거절됐습니다. 처음에는 커밋하지 않은 변경이 남아 있었고, 두 번째에는 메인테이너가 PR 머지까지 요청했기 때문입니다.
+    세 번째 <code>rejected</code> 기록은 머지 뒤에 남았습니다. 이미 머지된 PR을 열린 PR 목록에서 찾을 수 없었기 때문입니다.
+    머지 사실을 확인한 뒤 레인은 완료 상태로 닫혔습니다(<a href={laneRecord}>레인 이력</a>, 2026년 12월 1일 UTC 기준).
+  </p>
+  <table>
+    <thead>
+      <tr><th scope="col">시각</th><th scope="col">상태</th><th scope="col">내용</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>08:52:01</td><td>starting</td><td>레인을 열었습니다.</td></tr>
+      <tr><td>08:52:07</td><td>running</td><td>작업을 시작했습니다.</td></tr>
+      <tr><td>10:17:54</td><td>claimed</td><td>레인이 완료를 보고했습니다.</td></tr>
+      <tr><td>10:22:55</td><td>rejected</td><td>종료 검사: 작업 폴더에서 Git이 추적하는 파일에 커밋하지 않은 변경이 남았습니다.</td></tr>
+      <tr><td>10:50:15</td><td>claimed</td><td>레인이 다시 완료를 보고했습니다.</td></tr>
+      <tr><td>10:50:41</td><td>rejected</td><td>리드: 메인테이너가 #448 머지를 요청해, 브랜치 끝 커밋 <code>c44cc4d8</code>의 CI가 통과하고 PR이 머지될 때까지 레인을 열어 둡니다.</td></tr>
+      <tr><td>14:48:25</td><td>claimed</td><td>레인이 완료를 보고했습니다.</td></tr>
+      <tr><td>14:53:25</td><td>rejected</td><td>종료 검사: 열린 PR을 찾는 조건이 더 이상 맞지 않았습니다.</td></tr>
+      <tr><td>14:53:44</td><td>closing</td><td>메인테이너의 요청으로 14:47에 #448이 <code>5b02e463</code>으로 머지됐습니다. 열린 PR을 찾는 검사가 실패한 이유는 이미 머지됐기 때문입니다.</td></tr>
+      <tr><td>14:53:45</td><td>closed</td><td>완료 상태로 닫혔습니다.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="checks-run">변경 사항에 실행한 검사</h3>
+  <ul>
+    <li>
+      <a href={pr}>PR 설명</a>에 보고된 검사: <code>cargo fmt --check</code>, <code>cargo clippy --all-targets</code>(문제 없음),
+      <code>cargo doc</code>(문제 없음), <code>cargo test --lib</code>(603개 통과), <code>--test lanes</code>(71개 통과),
+      <code>discord_relay</code>(92개 통과), <code>workers</code>(23개 통과), <code>lead</code>(37개 통과),
+      <code>contract</code>, <code>contract_lanes</code>. 새 통합 테스트 4개는 테스트 파일만 추가한 <code>main</code> 브랜치에서는 모두 실패했고, 수정 브랜치에서는 모두 통과했습니다.
+    </li>
+    <li>
+      독립 리뷰에서는 <code>c44cc4d8</code>과 변경 내용이 같은 리베이스 후 커밋 <code>a63fbefd</code>를 검사했습니다
+      (<a href={reviewFirst}>리뷰</a>, <a href={reviewFollowUp}>후속 검토</a>). <code>cargo fmt --check</code>와
+      <code>cargo clippy --lib -D warnings</code>에서 문제가 없었고, <code>lanes</code> 71/71, <code>discord_relay</code> 93/93,
+      <code>workers</code> 23/23이 통과했습니다. <code>lanes</code>에서 시간에 의존하는 테스트 하나는 리뷰어의 컴퓨터 시계가 16분 뛰었을 때 실패했지만 단독으로 다시 실행했을 때는 통과했습니다.
+    </li>
+    <li>
+      커밋 <code>a63fbefd</code>의 CI(<a href={ciRun}>워크플로 실행 46638024294</a>)에서 <code>targets</code>,
+      <code>cargo deny</code>, linux-x64, linux-arm64, darwin-arm64, darwin-x64의 <code>build</code>가 모두 성공했습니다.
+      네 환경에서 모두 최소 지원 버전과 최신 버전의 순정 OMP를 대상으로 한 계약 테스트도 통과했습니다.
+      <code>release smoke</code>는 <code>main</code>에 푸시하거나 워크플로를 직접 실행할 때만 돌아가므로 건너뛰었습니다
+      (<a href={ciJobs}>CONTRIBUTING.md의 CI 작업 설명</a>).
+    </li>
+  </ul>
+
+  <h2 id="result">결과</h2>
+  <ul>
+    <li>PR: <a href={pr}>#448, “fix(lanes): lane alerts in the lane's room and the owner's words; work counts as progress”</a>. 브랜치는 <code>fix/lane-alert-routing</code>입니다.</li>
+    <li>메인테이너가 2026년 12월 1일 14:47:59 UTC에 <a href={mergeCommit}>커밋 5b02e463</a>으로 머지했습니다.</li>
+    <li>CI: <a href={ciRun}>워크플로 실행 46638024294</a>가 성공했습니다.</li>
+    <li>레인은 14:53:45 UTC에 완료 상태로 닫혔습니다(<a href={laneRecord}>레인 기록</a>).</li>
+  </ul>
+  <h3 id="version">당시 제품 버전</h3>
+  <p>
+    <a href={release}>v0.2.10</a>은 PR #448이 머지되기 전인 2026년 12월 1일 00:31 UTC에 공개됐습니다.
+    머지 커밋은 <code>main</code>에서 <a href={sinceRelease}>v0.2.10보다 7개 커밋 뒤</a>에 있어 이 변경은 v0.2.10에 포함되지 않았습니다.
+    당시 메인테이너의 허브에서 실행한 카탈리 버전은 레인 기록에 나와 있지 않습니다.
+  </p>
+
+  <h2 id="not-verified">검증하지 못한 것과 한계</h2>
+  <ul>
+    <li>작성자는 로컬에서 Linux로만 검사했고 macOS는 CI에 맡겼습니다(<a href={pr}>PR 설명</a>). CI의 darwin 작업은 통과했습니다(<a href={ciRun}>실행 46638024294</a>).</li>
+    <li>리뷰어는 컴퓨터의 메모리가 부족해 Rust 라이브러리 테스트를 실행하지 못했습니다. 순정 OMP 실행 파일이 필요한 <code>contract_*</code> 테스트와 실제 Discord를 대상으로 한 검사도 실행하지 않았습니다(<a href={reviewFirst}>리뷰</a>).</li>
+    <li>
+      파일 변경을 진척으로 인정하므로 같은 파일을 반복해서 고치기만 해도 파일이 계속 바뀌는 동안에는 정체 알림이 오지 않습니다.
+      실제로 작업을 멈춘 레인에는 여전히 알림이 옵니다(<a href={reviewFirst}>리뷰</a>).
+    </li>
+    <li>
+      <a href={pr}>PR 설명</a>에는 Linux x64에서 측정한 실행 파일 크기, 유휴 상태의 CPU 사용량, Git 상태 수집 비용도 있습니다.
+      항목별 측정 횟수가 나와 있지 않아 수치는 옮기지 않았습니다. 측정값과 조건은 PR 설명에서 확인할 수 있습니다.
+      유휴 CPU 사용량을 측정할 때 레인 폴더는 Git 저장소가 아니었으므로 이 수치에 새 Git 상태 수집 비용은 포함되지 않았습니다.
+    </li>
+  </ul>
+</DocLayout>

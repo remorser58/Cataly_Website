@@ -11,11 +11,11 @@ export const openingHtml = `<opening-progress class="fg-opening cv-spread" id="o
     <section class="intro" aria-labelledby="name">
       <p class="verbs">Read.<br>Build.<br>Verify.</p>
       <h1 id="name">Cataly</h1>
-      <p class="description">An AI teammate for software work.</p>
+      <p class="description">An open-source AI coding teammate.</p>
     </section>
     <section class="request" aria-labelledby="goal">
       <h2 id="goal">Give it a goal.</h2>
-      <p>Tell Cataly what you want and what must stay intact.</p>
+      <p>Ask in Discord, Telegram or Slack. Cataly runs OMP on your computer.</p>
       <a href="#example" class="guide-entry">Draft an example brief</a>
     </section>
     <div class="world" aria-hidden="true"><img ${sceneSource(scenes.lanes, true)} alt="" width="1536" height="1024"></div>
@@ -23,7 +23,7 @@ export const openingHtml = `<opening-progress class="fg-opening cv-spread" id="o
     <p class="follow" aria-hidden="true">Follow the work.</p>
     <section class="lane" aria-labelledby="lane-title">
       <h2 id="lane-title">A lane opens.</h2>
-      <p>For a larger task, Cataly opens a dedicated coding session with a brief and a clear finish line.</p>
+      <p>Ask for a separate thread and Cataly opens a work session with its own goal and checks.</p>
       <a class="guide-entry" href="#get-started">Install Cataly</a>
     </section>
   </div>

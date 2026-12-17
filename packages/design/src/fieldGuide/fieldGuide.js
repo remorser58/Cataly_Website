@@ -32,13 +32,18 @@ const closingHtml = `<section class="fg-closing" id="start" aria-labelledby="sta
   <p class="fg-closing-lede">Install it on the machine where your code lives, run <code>cataly setup</code>, then write a goal in #cataly.</p>
   <div class="fg-closing-command"><code>${esc(install.command)}</code><button class="st-copy" type="button" data-copy="${esc(install.command)}" aria-label="Copy command: npm">Copy</button></div>
   <ul class="fg-links"><li><a href="${install.guide}">Read the quickstart guide</a></li><li><a href="${install.source}">Source on GitHub</a></li><li><a href="${docs.korean}" hreflang="ko" lang="ko">한국어</a></li></ul>
-  <p class="fg-closing-legal">Open source under the GNU AGPL 3.0. Cataly runs on oh-my-pi (OMP), installed separately.</p>
+  <p class="fg-closing-legal">Cataly is open source under the MIT License. It runs on oh-my-pi (OMP).</p>
 </section>`;
 
 /** Static markup for the whole page. */
 export const pageHtml = () => `<header class="cv-bar">
   <a class="cv-brand" href="#opening">Cataly</a>
-  <nav aria-label="Main"><a href="#get-started">Install</a><a href="${install.source}">GitHub</a></nav>
+  <nav aria-label="Main">
+    <a href="${install.guide}" data-install>Install</a>
+    <a href="/faq/">FAQ</a>
+    <a href="${install.source}">GitHub</a>
+    <a href="${docs.korean}" hreflang="ko" lang="ko">한국어</a>
+  </nav>
 </header>
 <div class="cv-track" aria-hidden="true"></div>
 <main class="cv-stage">
@@ -101,11 +106,14 @@ export function mountFieldGuide(page) {
     },
     onTravel: mountVerdict(stage),
   });
+  // Without the board, Install goes straight to the static guide.
+  const installLink = page.querySelector(".cv-bar [data-install]");
+  installLink.href = "#get-started";
   // Sheets have their size once the board is placed.
   const stopFit = fitSheets(guide);
   // iOS shows a control's pressed state (:active) only on a page that listens
   // for touches. This listener does nothing else and never holds a scroll.
   const touch = new AbortController();
   page.addEventListener("touchstart", () => {}, { passive: true, signal: touch.signal });
-  return () => { touch.abort(); stopFit(); board.destroy(); stopInstruments(); };
+  return () => { installLink.href = install.guide; touch.abort(); stopFit(); board.destroy(); stopInstruments(); };
 }

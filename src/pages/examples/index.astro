@@ -3,19 +3,21 @@ import DocLayout from "../../layouts/DocLayout.astro";
 ---
 
 <DocLayout
-  title="Cataly examples: real work done through Cataly lanes"
-  description="Real, publicly verifiable work done through Cataly: each example links the lane record, the pull request, the done checks and the CI run."
+  title="Cataly lane examples: merged pull requests and done checks"
+  description="Cataly PR #448 fixed false stall alerts and passed CI. Follow the public lane record from two rejected completion claims to the merge and final check."
   lang="en"
 >
   <h1>Cataly examples</h1>
   <p>
-    Each example here is real work done through a Cataly lane, written up from public sources only: the lane's
-    record, the pull request, the checks that were run and the CI run. Each one also says what was not verified.
+    A Cataly lane fixed false stall alerts in PR #448. The maintainer merged the change after CI passed.
+    The public lane record, pull request and CI results show what changed, how Cataly checked the work and
+    what remained unverified. Cataly v0.2.25 calls a lane a <a href="/docs/lanes/#done-checks">work session</a>.
   </p>
   <ul>
     <li>
-      <a href="/examples/lane-alerts/">The lane that fixed Cataly's lane alerts</a>: lane <code>lane-alerts</code>
-      on the maintainer's hub, pull request #448, done claim rejected twice before it closed.
+      <a href="/examples/lane-alerts/">PR #448: How the <code>lane-alerts</code> lane fixed Cataly's alerts</a>.
+      Two completion claims were rejected before the merge. After the merge, the final check no longer
+      matched because it looked for an open pull request.
     </li>
   </ul>
 </DocLayout>

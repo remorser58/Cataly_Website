@@ -144,6 +144,12 @@ html[data-landing="deep"] .cv-stage:not([data-board]) .cv-world { visibility: hi
 .fg-page:is([data-at="opening"], :not([data-at])) .cv-brand { visibility: hidden; }
 .cv-brand { font-family: var(--type-title-family); font-weight: var(--type-title-weight); font-size: var(--type-subhead-size); letter-spacing: var(--type-title-tracking); }
 .cv-bar nav { display: flex; gap: var(--space-xl); font-size: var(--type-small-size); font-weight: var(--type-small-weight); }
+@media (max-width: 480px) {
+  .cv-bar nav { gap: var(--space-md); }
+}
+@media (scripting: none) {
+  .fg-opening :is([data-cataly-intro], .request, .lane) { display: none; }
+}
 .cv-bar :is(.cv-brand, nav a) { display: inline-flex; align-items: center; min-height: var(--component-target); }
 @media (hover: hover) { .cv-bar nav a:hover { text-decoration: underline; text-underline-offset: .35em; } }
 .cv-bar nav a:active { text-decoration: underline; text-underline-offset: .35em; }

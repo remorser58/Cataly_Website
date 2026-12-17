@@ -12,21 +12,20 @@ const mergeCommit = `${repository}/commit/5b02e463332aadb78278feaf197f513e176899
 const ciRun = `${repository}/actions/runs/46638024294`;
 const release = `${repository}/releases/tag/v0.2.10`;
 const sinceRelease = `${repository}/compare/v0.2.10...5b02e463332aadb78278feaf197f513e17689952`;
-const releases = `${repository}/releases`;
 const ciJobs = `${repository}/blob/main/CONTRIBUTING.md`;
 ---
 
 <DocLayout
-  title="Example: a Cataly lane fixes Cataly's own lane alerts (PR #448)"
-  description="A real Cataly lane, lane-alerts, on the maintainer's hub: the brief, the constraints, what it changed, its done check, the two times Cataly rejected its done claim, and the merged PR with CI."
+  title="Cataly PR #448: How a lane fixed false stall alerts"
+  description="Cataly PR #448 fixed false stall alerts and routed alerts to the lane’s room. See the lane record, passing CI run and merge commit from December 1, 2026."
   lang="en"
 >
-  <h1>Example: the lane that fixed Cataly's lane alerts</h1>
+  <h1>How a Cataly lane fixed false stall alerts in PR #448</h1>
   <p>
-    This is one real piece of work done through Cataly: the lane <code>lane-alerts</code> on the maintainer's own
-    Cataly hub, which produced <a href={pr}>vntrevx/Cataly pull request #448</a>. The lane record was published on
-    that pull request by the maintainer (<a href={laneRecord}>lane record comment</a>). Every statement below links to
-    its public source.
+    The <code>lane-alerts</code> lane on the maintainer's Cataly hub changed how Cataly detects progress:
+    file edits count as work, and alerts go to the lane's own thread or room first.
+    The maintainer <a href={mergeCommit}>merged</a> <a href={pr}>PR #448</a> on December 1, 2026,
+    after <a href={ciRun}>CI passed</a> and published the <a href={laneRecord}>lane record</a> on the PR.
   </p>
 
   <h2 id="goal">Goal</h2>
@@ -88,15 +87,18 @@ const ciJobs = `${repository}/blob/main/CONTRIBUTING.md`;
     </li>
   </ol>
 
-  <h2 id="done-checks">Done checks, and two rejected "done" claims</h2>
+  <h2 id="done-checks">Done checks before and after the merge</h2>
   <p>
-    The lane's done check was a command that must print a pull request number
-    (<a href={laneRecord}>lane record</a>):
+    Cataly v0.2.25 calls a lane a <a href="/docs/lanes/#done-checks">work session</a>. This example uses
+    “lane” to match the <a href={laneRecord}>original record</a>. The brief asked for an open pull request,
+    so the done check required this command to print an open PR number:
   </p>
   <pre><code>gh pr list --repo vntrevx/Cataly --head fix/lane-alert-routing --state open --json number --jq '.[0].number'</code></pre>
   <p>
-    The lane said it was done three times. Cataly did not take its word: the close checks and the lead rejected the
-    first two claims (<a href={laneRecord}>lane history</a>, times in UTC on 2026-12-01):
+    Before the merge, Cataly rejected two completion claims: first for uncommitted changes, then because the
+    maintainer had asked for the PR to be merged. The third <code>rejected</code> entry came after the merge:
+    the check could no longer find an open PR. The lane closed as completed once the merge was accounted for
+    (<a href={laneRecord}>lane history</a>, times in UTC on 2026-12-01):
   </p>
   <table>
     <thead>
@@ -150,10 +152,9 @@ const ciJobs = `${repository}/blob/main/CONTRIBUTING.md`;
   </ul>
   <h3 id="version">Product version at the time</h3>
   <p>
-    The newest release when the lane ran was <a href={release}>v0.2.10</a>, published on 2026-12-01 at 00:31 UTC,
-    before the merge. The merge commit is <a href={sinceRelease}>7 commits ahead of v0.2.10</a> on
-    <code>main</code>, and no later release tag exists yet (<a href={releases}>releases</a>), so this change is not in
-    a published release. The lane record does not state which Cataly version the maintainer's hub was running.
+    <a href={release}>v0.2.10</a> was published on 2026-12-01 at 00:31 UTC, before PR #448 was merged.
+    The merge commit was <a href={sinceRelease}>7 commits ahead of v0.2.10</a> on <code>main</code>,
+    so v0.2.10 did not include this change. The lane record does not state which Cataly version the maintainer's hub was running.
   </p>
 
   <h2 id="not-verified">What was not verified</h2>

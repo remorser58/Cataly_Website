@@ -1,17 +1,16 @@
 ---
 import DocLayout from "../../layouts/DocLayout.astro";
+import { repository } from "../../site";
 
-const repository = "https://github.com/vntrevx/Cataly";
 const readme = `${repository}#readme`;
 ---
 
 <DocLayout
-  title="Cataly quickstart: install, run setup and check it works"
+  title="Install Cataly on Windows 11, macOS or Linux | Quickstart"
   description="Install Cataly on Windows 11 (x64), Linux or macOS. Connect Discord, Telegram or Slack to OMP sessions on your computer and check that Cataly is running."
   lang="en"
-  alternates={{ en: "/docs/quickstart/", ko: "/ko/docs/quickstart/" }}
 >
-  <h1>Cataly quickstart</h1>
+  <h1>How to install and set up Cataly</h1>
   <p>
     On <a href="#windows">Windows 11 (x64)</a>, use Cataly Setup to install Cataly and connect Discord.
     On Linux or macOS, <a href="#install">install the command</a> and run <code>cataly setup</code>.
@@ -27,7 +26,7 @@ const readme = `${repository}#readme`;
   <p>
     You send requests from a Discord, Telegram or Slack room. Cataly's hub and the OMP coding sessions it
     starts run on your own computer, with your accounts, your OMP and your permissions. If you add other
-    machines as <a href="/docs/lanes/#lanes-on-other-machines">workers</a>, lanes can also run there.
+    machines as <a href="/docs/lanes/#lanes-on-other-machines">workers</a>, work sessions can also run there.
   </p>
   <p>
     That does not mean everything stays on your machine: your requests and Cataly's replies are messages in
@@ -47,6 +46,7 @@ const readme = `${repository}#readme`;
     <li><a href="https://omp.sh">OMP</a> 19.1.1 or newer.</li>
     <li>A Discord bot (setup walks you through making one), or a Telegram or Slack bot.</li>
     <li>For the npm and Bun installs: Node.js 18 or newer on <code>PATH</code>.</li>
+    <li>On macOS, the optional login service needs Bun. You can run <code>cataly hub</code> in a terminal without the service.</li>
   </ul>
   <p>
     Cataly is an early release. Linux x86_64 has seen the most use; macOS and arm64 pass the same tests.
@@ -87,7 +87,7 @@ const readme = `${repository}#readme`;
   <ul>
     <li>your home room, <code>#cataly</code>, where you write requests;</li>
     <li>the status room, <code>#cataly-ops</code>, with one live panel of host load, sessions, provider usage and watch jobs;</li>
-    <li>the lead's model;</li>
+    <li>the chat model;</li>
     <li>approval buttons;</li>
     <li>the default jobs;</li>
     <li>optional automatic startup: at sign-in on Windows, via systemd on Linux or launchd on macOS.</li>
@@ -95,20 +95,21 @@ const readme = `${repository}#readme`;
   <p>
     Before it changes anything, setup shows a summary and waits for your yes. Your configuration is kept in <code>~/.config/cataly</code> and Cataly's state in <code>~/.local/state/cataly</code>.
   </p>
-  <h3>Voice calls (optional)</h3>
-  <pre><code>cataly setup --voice on</code></pre>
+  <h3 id="voice">Discord voice calls (optional)</h3>
   <p>
-    This adds Discord voice calls with sensible defaults. Voice is off until you turn it on and uses your own
-    OpenAI key; calls cost money on that key, capped at 30 minutes and 3 USD a day.
+    Text chat needs no voice key. During Discord setup, you can choose OpenAI or Gemini with your own API key,
+    or use a Codex subscription with voice access. API calls are billed to your key; the default daily limits
+    are 30 minutes and USD 3. Codex calls use subscription quota.
+    <a href={`${repository}/blob/main/docs/config.md#voice`}>Review voice settings and limits</a> before enabling calls.
   </p>
 
   <h2 id="check-that-it-works">How do I know it works?</h2>
   <p>
-    Write a request in <code>#cataly</code>. The hub passes your message, with reply context, to the lead: one
-    long-running OMP session. The lead answers small requests itself; for a bigger job it opens a <a href="/docs/lanes/">lane</a> with its own thread. Then check from a terminal:
+    Write a request in <code>#cataly</code> and look for a reply from your OMP session. If you want a separate
+    thread, ask for a <a href="/docs/lanes/">work session</a>. Then check from a terminal:
   </p>
   <ol>
-    <li><code>cataly status</code> shows the hub, the lead and the lanes at a glance.</li>
+    <li><code>cataly status</code> shows the hub, chat and work sessions at a glance.</li>
     <li><code>cataly health</code> lists what still needs fixing, and how.</li>
   </ol>
   <p>
@@ -119,7 +120,7 @@ const readme = `${repository}#readme`;
   <h2 id="when-it-fails">What if it does not work?</h2>
   <ol>
     <li>Run <code>cataly health</code> and follow what it says still needs fixing.</li>
-    <li>Run <code>cataly status</code> to see whether the hub, the lead and the lanes are up.</li>
+    <li>Run <code>cataly status</code> to see whether the hub and your sessions are up.</li>
     <li>
       Check the <a href="#requirements">requirements</a> for your operating system, processor and installation method.
     </li>
@@ -141,7 +142,7 @@ const readme = `${repository}#readme`;
         <td><code>cataly update</code></td>
         <td>
           Stops the hub in order (a working session is never cut off), installs the new version, starts it
-          again and resumes the lead and lanes. If the new version does not answer, it goes back.
+          again and resumes running sessions. Paused sessions stay paused. If the new version does not answer, it goes back.
         </td>
       </tr>
       <tr>
@@ -164,7 +165,8 @@ const readme = `${repository}#readme`;
 
   <h2 id="next">Next</h2>
   <ul>
-    <li><a href="/docs/lanes/">How lanes work and how Cataly checks that a lane is done</a></li>
+    <li><a href="/docs/lanes/">Work sessions and completion checks</a></li>
+    <li><a href="/faq/">Cataly FAQ: costs, permissions and supported platforms</a></li>
     <li><a href={`${repository}#get-started`}>Get started in the Cataly README</a></li>
     <li><a href={`${repository}/releases/latest`}>Latest Cataly release and release notes</a></li>
     <li><a href="/ko/docs/quickstart/" hreflang="ko" lang="ko">빠른 시작 (한국어)</a></li>

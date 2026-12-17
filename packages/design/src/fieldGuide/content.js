@@ -13,6 +13,7 @@ import { controlArt } from "./instruments/control.js";
 export const docs = {
   quickstart: "/docs/quickstart/",
   lanes: "/docs/lanes/",
+  example: "/examples/lane-alerts/",
   korean: "/ko/",
 };
 
@@ -65,11 +66,11 @@ export const chapters = [
     ],
   },
   {
-    id: "lanes", title: "Big work gets its own lane.", art: scenes.lanes, theme: "dusk", col: "left", whole: true,
+    id: "lanes", title: "Give a task its own lane.", art: scenes.lanes, theme: "dusk", col: "left", whole: true,
     states: [
       {
         h: "A lane is a session with a job",
-        p: `The lead answers small requests itself. For a bigger job it opens a lane: another OMP session in its own worktree, with a brief, done checks and its own thread. <a href="${docs.lanes}">How lanes work</a>`,
+        p: `A lane is a separate OMP work session with its own thread. For code changes it can use a separate Git worktree. <a href="${docs.lanes}">Work session guide</a>`,
         art: objects.art.lanes,
       },
     ],
@@ -79,7 +80,7 @@ export const chapters = [
     states: [
       {
         h: "A lane saying it is done is not proof",
-        p: `Done checks are agreed when the lane opens. Cataly runs them and reports what passed and what remains unverified. <a href="${docs.lanes}#done-checks">How Cataly checks a lane is done</a>`,
+        p: `Cataly runs the agreed checks and reports what passed and what remains unverified. <a href="${docs.example}#done-checks">See the checks for pull request 448</a>`,
         art: objects.art.proof,
       },
     ],

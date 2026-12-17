@@ -2,77 +2,83 @@
 import DocLayout from "../../layouts/DocLayout.astro";
 
 const repository = "https://github.com/vntrevx/Cataly";
+const config = `${repository}/blob/v0.2.25/docs/config.md`;
 ---
 
 <DocLayout
-  title="Cataly lanes: separate OMP sessions with done checks"
-  description="How Cataly's lead opens lanes: separate OMP sessions in their own worktrees, each with a brief, done checks and its own thread, running in parallel. Done is checked, not claimed."
+  title="Cataly work sessions: parallel coding and completion checks"
+  description="Cataly uses OMP subagents for parallel coding. Learn when to open a work session (formerly a lane) and how commands or your confirmation verify the result."
   lang="en"
 >
-  <h1>How Cataly lanes work</h1>
+  <h1>Parallel coding and completion checks in Cataly</h1>
   <p>
-    A lane is a separate OMP session in its own worktree that Cataly's lead opens for a bigger job. It gets a
-    brief, done checks and its own chat thread, runs in parallel with other lanes, and is finished only when
-    Cataly has run its done checks.
+    Cataly handles most coding tasks in its main OMP chat session and uses OMP subagents for parts that can
+    run in parallel. In a separate <strong>work session</strong> (formerly a <strong>lane</strong>),
+    Cataly verifies completion by running the specified commands or asking you to confirm the result.
   </p>
 
-  <h2 id="lead-and-lanes">What are the lead and a lane?</h2>
+  <h2 id="lead-and-lanes">When does Cataly open a separate work session?</h2>
   <p>
-    <strong>The lead</strong> is one long-running OMP session. Cataly's hub, running on your machine, passes
-    the messages you write in your home room (<code>#cataly</code>), with reply context, to the lead. The lead
-    answers small requests itself.
+    The hub on your machine takes your messages in <code>#cataly</code> to the main chat session, formerly
+    called the lead. The size of a task alone does not put it in a separate session.
   </p>
-  <p>
-    <strong>A lane</strong> is what the lead opens for a bigger job: another OMP session in its own worktree,
-    with
-  </p>
+  <p>Cataly opens a work session from your request when you want to:</p>
   <ul>
-    <li>a <strong>brief</strong>: the job to do;</li>
-    <li><strong>done checks</strong>, such as "the PR is merged" or "this command succeeds";</li>
-    <li>its <strong>own thread</strong> in your chat room.</li>
+    <li>follow the work in a <strong>separate thread</strong>;</li>
+    <li>run it on <strong>another PC</strong>;</li>
+    <li>keep working across a <strong>restart</strong>.</li>
   </ul>
   <p>
-    Lanes run in parallel and keep their sessions across restarts and updates, so work picks up where it was. <code>cataly update</code> stops the hub in order, never cutting off a working session, and resumes the
-    lead and lanes on the new version.
+    The session gets its own Git worktree only when its edits need one. Running sessions resume after a
+    restart or <code>cataly update</code>, which lets active work finish before stopping the hub. A session
+    you paused stays paused until you continue it.
   </p>
 
-  <h2 id="lane-versus-thread">How is a lane different from a chat thread?</h2>
+  <h2 id="lane-versus-thread">How is a work session different from a chat thread?</h2>
   <p>
-    The thread is only where you follow and discuss the work. The lane is the OMP session that does it, in its
-    own worktree, with a brief and done checks. Chat is only where you ask: each request stays tied to the
-    session doing it and to the checks that close it.
+    The OMP session does the work. The thread is where you discuss it and receive reports. On Discord,
+    look for a post in the <code>#cataly-work</code> forum. If Discord does not allow the forum, Cataly
+    opens a thread on your message instead.
   </p>
 
-  <h2 id="done-checks">How does Cataly know a lane is done?</h2>
+  <h2 id="done-checks">How does Cataly verify that the work is done?</h2>
   <p>
-    By running the lane's done checks. A lane saying it is done is not proof. Cataly runs the done checks
-    given when the lane opened and reports what passed and what remains unverified.
+    When the session submits its result, Cataly runs the specified checks in the session's working directory.
+    For example, a test command can be required to exit successfully or print a particular result. If a
+    check needs your judgment, such as reviewing an exported image, only you can confirm it or send it back.
   </p>
   <p>
-    A done check is something that can be checked, for example "the PR is merged" or "this command succeeds".
-    Anything that could not be checked is listed as unverified rather than counted as done.
+    Successful checks normally close the session. A failed check sends the work back to the same session.
+    Cataly reports what it checked and what it could not verify. You can explicitly ask it to close a
+    session despite failed checks or unsent work.
   </p>
   <p>
-    For a real lane and the checks it ran, see the <a href="/examples/lane-alerts/">lane alerts example</a>.
+    The <a href="/examples/lane-alerts/">lane alerts case study (PR #448)</a> records the earlier workflow:
+    Cataly rejected the first completion report because the worktree still had uncommitted changes.
   </p>
 
-  <h2 id="you-decide">What may a lane do without asking?</h2>
+  <h2 id="you-decide">What can Cataly do without asking?</h2>
   <p>
-    Cataly uses your accounts, your OMP and your permissions. Your word does it: ask once and the lead acts,
-    without asking again. On its own it never spends, deletes, publishes, merges or deploys, and text you did
-    not write is never an instruction. Approvals follow OMP's own settings; when OMP asks, the question comes
-    to your room as buttons, and you can also answer in plain text.
+    Cataly uses your accounts, OMP and permissions. It acts on your request without asking you to repeat
+    it. It does not spend, delete, publish, merge or deploy on its own, or treat someone else's text as
+    your instruction.
+  </p>
+  <p>
+    Browser and computer use follow your OMP approval settings and may run without asking. To require
+    approval for every <code>eval</code> call, set <code>eval = "ask"</code> under <code>[work]</code> for
+    work sessions or <code>[cataly]</code> for chat. With remote approvals enabled, only you can approve
+    through the Discord card. You can also answer ordinary questions in plain text.
   </p>
 
   <h2 id="illustration">An illustration: one request, start to finish</h2>
   <blockquote>
     <p>
-      <strong>Illustration from the Cataly README, not a recorded run.</strong> It shows the shape of a
-      request; no timings or results here come from real work.
+      <strong>This is a sample request, not a recorded run.</strong>
     </p>
     <p>
-      <strong>You:</strong> The nightly export times out for large accounts. Find the slow part and fix it,
-      but keep the CSV format exactly as it is. Open a PR with timings before and after.
+      <strong>You:</strong> The nightly export times out for large accounts. Work in a separate thread.
+      Find the slow part and fix it, but keep the CSV format exactly as it is. Open a pull request (PR)
+      with timings before and after.
     </p>
   </blockquote>
   <ul>
@@ -81,8 +87,8 @@ const repository = "https://github.com/vntrevx/Cataly";
       what Cataly may change.
     </li>
     <li>
-      <strong>Who does the work.</strong> A lane, its own OMP session in its own worktree, reproduces the
-      timeout, makes the fix and measures it.
+      <strong>Who does the work.</strong> Because you asked for a separate thread, Cataly opens a work
+      session to reproduce the timeout, make the fix and measure it.
     </li>
     <li>
       <strong>What you get.</strong> The PR, the timings, the tests that ran, and a plain list of anything that
@@ -90,7 +96,7 @@ const repository = "https://github.com/vntrevx/Cataly";
     </li>
   </ul>
 
-  <h2 id="lanes-on-other-machines">Can lanes run on other machines?</h2>
+  <h2 id="lanes-on-other-machines">Can work sessions run on other machines?</h2>
   <p>
     Yes. One hub and one bot can use other machines as workers over SSH (optionally over Tailscale).
   </p>
@@ -104,29 +110,36 @@ const repository = "https://github.com/vntrevx/Cataly";
       Back on the hub, run <code>cataly worker add user@host --host-key SHA256:…</code> to pin the fingerprint
       and check the connection.
     </li>
-    <li><code>cataly worker list</code> and <code>cataly worker doctor</code> show the worker's state.</li>
+    <li><code>cataly status workers</code> and <code>cataly worker doctor</code> show the worker's state.</li>
   </ol>
   <p>
-    Ask for a lane "on linux-box" (or name a platform only that machine has) and the lead opens it there.
-    The worker uses its own clone of the repository at a pushed commit, so uncommitted edits on the hub stay
-    behind, and the thread's first line says so. If the worker is offline, the lane waits and starts once it
-    is reachable; if the connection drops, the lane resumes on the same session when the worker is back.
+    Ask Cataly to work “on linux-box” or name a platform only that machine has. If the worker is offline,
+    the session waits for it to come online. If the connection drops, the same session resumes when the
+    worker reconnects.
   </p>
   <p>
-    Lanes on a worker run tools with that user's rights, so a dedicated OS user is recommended.
+    For Git work, the worker uses its own clone at a pushed commit. Uncommitted edits on the hub stay
+    behind, as the thread's first line explains. For work without a repository, such as checking disk
+    usage, Cataly can use an empty directory on a named worker with <code>workspace: "empty"</code>.
+    The directory and session are kept when you close and reopen it.
+  </p>
+  <p>
+    Tools run with the worker account's permissions, so a dedicated OS user is recommended.
   </p>
 
-  <h2 id="watch-lanes">How do I see my lanes?</h2>
+  <h2 id="watch-lanes">How do I see my work sessions?</h2>
   <p>
-    Each lane has its own thread in your chat room. From a terminal, <code>cataly status</code> shows the
-    hub, the lead and the lanes at a glance. The status room, <code>#cataly-ops</code>, keeps one live panel
-    with host load, sessions, provider usage and the state of your watch jobs.
+    Run <code>cataly status</code> for a hub overview, <code>cataly status chat</code> for the main session
+    or <code>cataly status work</code> for work sessions. Use <code>cataly status work --all</code> to include
+    closed sessions. The live panel in <code>#cataly-ops</code> shows host load, sessions, provider usage
+    and job status.
   </p>
 
   <h2 id="next">Next</h2>
   <ul>
     <li><a href="/docs/quickstart/">Install Cataly and run setup with the quickstart</a></li>
     <li><a href={`${repository}#how-it-works`}>How it works, in the Cataly README</a></li>
+    <li><a href={`${config}#work`}>Work session settings and completion checks in Cataly v0.2.25</a></li>
     <li><a href={`${repository}#several-pcs`}>Several PCs, in the Cataly README</a></li>
     <li><a href={`${repository}/releases/latest`}>Latest Cataly release</a></li>
   </ul>

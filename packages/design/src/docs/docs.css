@@ -4,6 +4,7 @@
    only from generated tokens (DESIGN.md). */
 @import "../../generated/tokens.css";
 @import "../assets/fonts.css";
+@import "../components/copyKey.css";
 
 .doc-site {
   margin: 0;
@@ -11,12 +12,16 @@
   color: var(--color-paper-ink);
   font-family: var(--type-body-family); font-size: var(--type-body-size); font-weight: var(--type-body-weight);
   line-height: var(--type-body-height);
-  -webkit-text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 .doc-site *, .doc-site *::before, .doc-site *::after { box-sizing: border-box; }
 .doc-site :lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
 .doc-site a { color: inherit; text-decoration: underline; text-decoration-color: var(--color-paper-mark); text-decoration-thickness: var(--component-focus-width); text-underline-offset: .25em; }
-.doc-site a:hover { text-decoration-color: var(--color-ruby-deep); }
+@media (hover: hover) { .doc-site a:hover { text-decoration-color: var(--color-ruby-deep); } }
+.doc-site a:active { color: var(--color-ruby-deep); text-decoration-color: var(--color-ruby-deep); }
+/* A phone's own selection sets black on whatever the ground is. */
+.doc-site ::selection { background: var(--color-ruby); color: var(--color-ink); }
 .doc-site :focus-visible { outline: var(--component-focus-width) solid var(--color-ruby-deep); outline-offset: var(--component-focus-offset); border-radius: var(--radius-slip); }
 
 /* Skip link: off screen until it takes focus. */
@@ -53,7 +58,14 @@
 .doc > :is(h1, h2, h3, p, ul, ol, blockquote, aside, dl) { max-width: var(--component-measure); }
 .doc :is(h1, h2, h3) { text-wrap: balance; }
 .doc :is(p, li, dd) { text-wrap: pretty; }
-.doc :is(h2, h3)[id] { scroll-margin-top: var(--space-xl); }
+.doc :is(h2, h3)[id] { position: relative; scroll-margin-top: calc(var(--component-target) + var(--space-lg)); }
+/* The jewel hangs beside the heading a link has led to. */
+.doc :is(h2, h3):target::before {
+  content: ""; position: absolute; left: calc(-1 * var(--space-lg) + var(--space-xs)); top: 0; width: var(--component-thread-node); height: calc(var(--component-guide-jewel) * .6);
+  background: linear-gradient(to right, var(--color-ruby-deep) 50%, color-mix(in srgb, var(--color-ruby-deep) 72%, var(--color-shade)) 50%); clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%);
+  animation: doc-drop var(--component-settle-time) var(--component-settle-curve);
+}
+@keyframes doc-drop { from { translate: 0 calc(-1 * var(--space-lg)); } }
 
 .doc h1 {
   margin: var(--space-xl) 0 var(--space-lg);
@@ -90,6 +102,13 @@
   line-height: var(--type-code-height);
 }
 .doc pre code { font-size: var(--type-code-size); overflow-wrap: normal; }
+.doc-command { display: flex; align-items: center; margin: 0 0 var(--space-md); padding-right: var(--space-xs); border-radius: var(--radius-control); background: var(--color-paper-ink); color: var(--color-paper); }
+/* All of it in sight: a command is read before it is run. */
+.doc-command pre { flex: 1; min-width: 0; margin: 0; white-space: pre-wrap; }
+.doc-command pre code { overflow-wrap: anywhere; }
+.doc-command .copy-key { --key-ground: color-mix(in srgb, var(--color-paper) 14%, transparent); --key-hover: var(--color-paper); --key-on-hover: var(--color-paper-ink); margin-block: var(--space-xs); }
+.doc-command :focus-visible { outline-color: var(--color-ruby); }
+.doc-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .doc :is(blockquote, aside) {
   margin: var(--space-lg) 0; padding: var(--space-md) var(--space-lg);
@@ -112,6 +131,77 @@
 }
 .doc :is(th, td):last-child { padding-right: 0; overflow-wrap: anywhere; }
 
+/* ------------------------------------------------------------ map */
+/* The sections of the page on one thread (docs.js). The jewel hangs where the
+   page is read, the thread is drawn down to it, and the nodes behind it are
+   lit: the homepage's marks for the same thing. */
+.doc-page { position: relative; }
+.doc-jewel { display: block; width: var(--space-ms); overflow: visible; }
+.doc-jewel path { fill: var(--color-ruby-deep); }
+.doc-jewel path:last-child { fill: color-mix(in srgb, var(--color-ruby-deep) 72%, var(--color-shade)); }
+
+.doc-thread { position: relative; --node: var(--component-thread-node); --node-at: calc(var(--space-sm) + var(--type-small-size) * var(--type-small-height) / 2); }
+.doc-thread ol { margin: 0; padding: var(--lead-in) 0 0; list-style: none; }
+.doc-thread li { position: relative; }
+.doc-thread::before, .doc-thread li:not(:last-child)::before, .doc-drawn { content: ""; position: absolute; left: calc((var(--node) - var(--component-focus-width)) / 2); width: var(--component-focus-width); background: var(--color-paper-mark); }
+.doc-thread::before { top: 0; height: calc(var(--lead-in) + var(--node-at)); }
+.doc-thread li:not(:last-child)::before { top: var(--node-at); height: 100%; }
+.doc-thread .doc-drawn { top: 0; z-index: 1; background: var(--color-ruby-deep); transform-origin: 0 0; scale: 1 0; }
+.doc-thread li::after {
+  content: ""; position: absolute; z-index: 1; left: 0; top: calc(var(--node-at) - var(--node) / 2); width: var(--node); height: var(--node); border-radius: 50%;
+  border: var(--component-focus-width) solid color-mix(in srgb, var(--color-paper-ink) 45%, var(--color-paper)); background: var(--color-paper);
+  transition: background-color var(--motion-duration-medium), border-color var(--motion-duration-medium);
+}
+.doc-thread li[data-read]::after { border-color: var(--color-ruby-deep); background: var(--color-ruby-deep); }
+.doc-thread .doc-jewel { position: absolute; z-index: 2; left: calc((var(--node) - var(--space-ms)) / 2); top: 0; }
+.doc-drawn, .doc-thread .doc-jewel { transition: translate var(--motion-duration-medium) var(--motion-easing-expressive-entrance), scale var(--motion-duration-medium) var(--motion-easing-expressive-entrance); }
+.doc-site .doc-thread a {
+  display: block; padding: var(--space-sm) 0 var(--space-sm) calc(var(--node) + var(--space-md));
+  color: var(--color-paper-quiet); font-size: var(--type-small-size); font-weight: var(--type-small-weight); line-height: var(--type-small-height); text-decoration-color: transparent; text-wrap: pretty;
+  transition: color var(--motion-duration-medium);
+}
+.doc-site .doc-thread a[aria-current] { color: var(--color-paper-ink); }
+@media (hover: hover) { .doc-site .doc-thread a:hover { color: var(--color-paper-ink); text-decoration-color: var(--color-paper-mark); } }
+
+/* No margin to stand in: the section under way stays at the top of the
+   screen, over a thread drawn as far as the page is read, and opens the rest. */
+.doc-map { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-edge); background: var(--color-paper); }
+.doc-map::before, .doc-map::after { content: ""; position: absolute; inset: auto 0 0; height: var(--component-line); background: var(--color-paper-mark); }
+.doc-map::after { height: var(--component-focus-width); background: var(--color-ruby-deep); transform: scaleX(var(--read, 0)); transform-origin: 0 0; }
+.doc-here {
+  display: flex; align-items: center; gap: var(--space-ms); width: 100%; min-height: var(--component-target); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left;
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-height) var(--type-small-family);
+}
+.doc-here:active { color: var(--color-ruby-deep); }
+.doc-here .doc-jewel { flex: none; width: var(--space-sm); }
+.doc-here b { flex: 1; min-width: 0; overflow: hidden; font-weight: inherit; text-overflow: ellipsis; white-space: nowrap; }
+.doc-map[data-in] .doc-here > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.doc-more { flex: none; width: var(--space-md); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--motion-duration-short) var(--motion-easing-productive-standard); }
+.doc-map:has(:popover-open) .doc-more { rotate: 180deg; }
+.doc-sections {
+  --lead-in: var(--space-md); inset: var(--foot, var(--component-target)) 0 auto; width: auto; height: auto; max-height: calc(100dvh - var(--foot, 0px)); margin: 0; padding: 0 var(--space-edge) var(--space-lg);
+  border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--color-paper); color: inherit; box-shadow: var(--component-paper-shadow);
+}
+.doc-sections:popover-open { transition: opacity var(--motion-duration-short) var(--motion-easing-productive-entrance), translate var(--motion-duration-short) var(--motion-easing-productive-entrance); }
+@starting-style { .doc-sections:popover-open { opacity: 0; translate: 0 calc(-1 * var(--space-sm)); } }
+@media (max-width: 1279px) { .doc-site .doc-thread a { padding-block: calc((var(--component-target) - var(--type-small-size) * var(--type-small-height)) / 2); } .doc-thread { --node-at: calc(var(--component-target) / 2); } }
+/* A browser that cannot open it shows the whole thread above the page. */
+@supports not selector(:popover-open) {
+  .doc-map { position: relative; } .doc-here { display: none; } .doc-sections { box-shadow: none; }
+}
+/* In the margin the thread hangs from the top edge, its first section level with the title. */
+@media (min-width: 1280px) {
+  .doc-map { position: absolute; inset: 0 auto 0 var(--space-edge); width: calc((100% - var(--component-measure)) / 2 - var(--space-huge) - var(--space-edge) - var(--space-xxl)); padding: 0; background: none; }
+  .doc-map::before, .doc-map::after, .doc-here { display: none; }
+  .doc-sections { --lead-in: calc(var(--space-xxl) + var(--space-xl)); display: block; position: sticky; inset: 0 auto auto; max-height: 100svh; padding: 0 var(--space-xs) var(--space-lg); margin-inline: calc(-1 * var(--space-xs)); background: none; box-shadow: none; }
+  .doc :is(h2, h3)[id] { scroll-margin-top: var(--space-xl); }
+  .doc-index { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doc :is(h2, h3):target::before { animation: none; }
+  .doc-drawn, .doc-thread .doc-jewel, .doc-thread li::after, .doc-site .doc-thread a, .doc-more, .doc-sections:popover-open { transition: none; }
+}
+
 /* ------------------------------------------------------------ footer */
 .doc-foot {
   padding: var(--space-xl) var(--space-edge) var(--space-xxl);
@@ -121,6 +211,13 @@
 .doc-foot p { margin: 0 0 var(--space-sm); max-width: var(--component-measure); }
 .doc-foot ul { display: flex; flex-wrap: wrap; column-gap: var(--space-lg); margin: 0; padding: 0; list-style: none; }
 .doc-foot ul a { display: inline-flex; align-items: center; min-height: var(--component-target); color: var(--color-paper-ink); }
+
+/* On paper there is nothing to press, and a command reads in ink. */
+@media print {
+  .doc-map, .copy-key { display: none; }
+  .doc pre, .doc-command { background: none; color: inherit; }
+  .doc > pre, .doc-command { border: var(--component-line) solid var(--color-paper-quiet); }
+}
 
 @media (max-width: 600px) {
   .doc-bar { flex-direction: column; align-items: flex-start; }

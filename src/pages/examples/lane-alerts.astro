@@ -1,4 +1,5 @@
 ---
+import Command from "../../components/Command.astro";
 import DocLayout from "../../layouts/DocLayout.astro";
 
 const repository = "https://github.com/vntrevx/Cataly";
@@ -93,7 +94,7 @@ const ciJobs = `${repository}/blob/main/CONTRIBUTING.md`;
     “lane” to match the <a href={laneRecord}>original record</a>. The brief asked for an open pull request,
     so the done check required this command to print an open PR number:
   </p>
-  <pre><code>gh pr list --repo vntrevx/Cataly --head fix/lane-alert-routing --state open --json number --jq '.[0].number'</code></pre>
+  <Command command="gh pr list --repo vntrevx/Cataly --head fix/lane-alert-routing --state open --json number --jq '.[0].number'" name="open pull request check" />
   <p>
     Before the merge, Cataly rejected two completion claims: first for uncommitted changes, then because the
     maintainer had asked for the PR to be merged. The third <code>rejected</code> entry came after the merge:

@@ -1,0 +1,13 @@
+---
+import { commandHtml, copyKey } from "cataly-website-design/copy-key";
+
+interface Props {
+  command: string;
+  /** What the command is, for a reader who hears its key. */
+  name: string;
+}
+const { command, name } = Astro.props;
+const lang = Astro.url.pathname.startsWith("/ko/") ? "ko" : "en";
+---
+
+<div class="doc-command" set:html={`<pre>${commandHtml(command)}</pre>${copyKey(command, name, lang)}`} />

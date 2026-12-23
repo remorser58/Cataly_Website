@@ -1,12 +1,31 @@
 ---
 import "cataly-website-design/tokens.css";
 import "cataly-website-design/assets/fonts.css";
+import { paths } from "cataly-website-design/field-guide";
 import { tokens } from "cataly-website-design/tokens";
 
 // Cloudflare Pages answers unknown paths with this top-level 404.html and a 404 status;
-// without it, Pages falls back to the homepage with 200.
-const title = "Page not found — Cataly";
-const description = "There is no Cataly page at this address.";
+// without it, Pages falls back to the homepage with 200. The one file serves both languages.
+const copy = {
+  en: {
+    title: "Page not found",
+    text: "There is no Cataly page at this address. It may have moved, or the link may be mistyped.",
+    home: ["/", "Cataly homepage: what Cataly is and how it works"],
+    install: ["/docs/quickstart/", "Quickstart: install Cataly and send your first request"],
+  },
+  ko: {
+    title: "페이지를 찾을\u00a0수\u00a0없습니다",
+    text: "이 주소에는 카탈리 페이지가 없습니다. 주소가 바뀌었거나 링크에 오타가 있을\u00a0수\u00a0있습니다.",
+    home: ["/ko/", "카탈리 소개와 작동 방식"],
+    install: ["/ko/docs/quickstart/", "다운로드 및 설치: 설치하고 첫 요청 보내기"],
+  },
+};
+// The homepage's board in miniature. The frame, which there shows the sheet
+// being read, has slid off it into the open side of the C; a link takes it to
+// the sheet it leads to.
+const sheet = [16, 10], step = [17, 11];
+const [first, second] = paths[0].map(([x, y]) => [x * step[0], y * step[1]]);
+const from = (x: number, y: number) => `${x - first[0]}px ${y - first[1]}px`;
 ---
 
 <!doctype html>
@@ -14,22 +33,39 @@ const description = "There is no Cataly page at this address.";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title>{copy.en.title} — Cataly</title>
+    <meta name="description" content="There is no Cataly page at this address." />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content={tokens.colors.canvas} />
     <link rel="icon" type="image/svg+xml" href="/cataly.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   </head>
   <body>
-    <main>
-      <h1>Page not found</h1>
-      <p>There is no Cataly page at this address. It may have moved, or the link may be mistyped.</p>
-      <ul>
-        <li><a href="/">Cataly homepage: what Cataly is and how it works</a></li>
-        <li><a href="/docs/quickstart/">Quickstart: install Cataly and send your first request</a></li>
-      </ul>
-    </main>
+    <div class="page">
+      <svg class="board" viewBox="-1 -1 69 56" aria-hidden="true" style={`--off: ${from(2.1 * step[0], 2 * step[1])}; --install: ${from(second[0], second[1])}`}>
+        {paths[0].map(([x, y]) => <rect x={x * step[0]} y={y * step[1]} width={sheet[0]} height={sheet[1]} rx="1" />)}
+        <rect class="frame" x={first[0]} y={first[1]} width={sheet[0]} height={sheet[1]} rx="1" />
+      </svg>
+      {Object.entries(copy).map(([lang, { title, text, home, install }]) => (
+        <main lang={lang} data-title={`${title} — Cataly`} hidden={lang !== "en"}>
+          <h1>{title}</h1>
+          <p>{text}</p>
+          <ul>
+            <li><a href={home[0]} data-to="home">{home[1]}</a></li>
+            <li><a href={install[0]} data-to="install">{install[1]}</a></li>
+          </ul>
+        </main>
+      ))}
+    </div>
+    <script is:inline>
+      if (location.pathname.startsWith("/ko/")) {
+        const [en, ko] = document.querySelectorAll("main");
+        document.documentElement.lang = "ko";
+        document.title = ko.dataset.title;
+        en.hidden = true;
+        ko.hidden = false;
+      }
+    </script>
   </body>
 </html>
 
@@ -38,7 +74,7 @@ const description = "There is no Cataly page at this address.";
     margin: 0;
     min-height: 100svh;
     display: grid;
-    place-items: center;
+    align-items: center;
     background: var(--color-canvas);
     color: var(--color-text);
     font-family: var(--type-body-family);
@@ -46,28 +82,85 @@ const description = "There is no Cataly page at this address.";
     line-height: var(--type-body-height);
   }
 
+  .page {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xxl) var(--space-vast);
+    padding: var(--space-xxl) var(--space-edge);
+  }
+
   main {
+    flex: 1 1 20rem;
     max-width: var(--component-measure);
-    padding: var(--space-edge);
+  }
+
+  main:lang(ko) {
+    word-break: keep-all;
+  }
+
+  /* The sheets are lit as far as the reader is taken. */
+  .board {
+    width: min(17rem, 60vw);
+    overflow: visible;
+  }
+
+  .board rect {
+    fill: currentColor;
+    fill-opacity: 0.2;
+    transition: fill-opacity var(--motion-duration-long) var(--motion-easing-productive-standard);
+  }
+
+  .board .frame {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 0.75;
+    translate: var(--off);
+    animation: off-the-board var(--motion-duration-signature) var(--motion-easing-expressive-standard) var(--motion-duration-long) backwards;
+    transition: translate var(--component-settle-time) var(--component-settle-curve);
+  }
+
+  @keyframes off-the-board {
+    from {
+      translate: 0 0;
+    }
+  }
+
+  .page:has([data-to="home"]:is(:hover, :focus-visible)) .frame {
+    translate: 0 0;
+  }
+
+  .page:has([data-to="install"]:is(:hover, :focus-visible)) .frame {
+    translate: var(--install);
+  }
+
+  .page:has([data-to]:is(:hover, :focus-visible)) .board rect:first-child,
+  .page:has([data-to="install"]:is(:hover, :focus-visible)) .board rect:nth-child(2) {
+    fill-opacity: 1;
   }
 
   h1 {
     margin: 0 0 var(--space-lg);
-    font-family: var(--type-lead-family);
-    font-size: var(--type-lead-size);
-    font-weight: var(--type-lead-weight);
-    line-height: var(--type-lead-height);
-    letter-spacing: var(--type-lead-tracking);
+    font-family: var(--type-title-family);
+    font-size: var(--type-title-size);
+    font-weight: var(--type-title-weight);
+    line-height: var(--type-title-height);
+    letter-spacing: var(--type-title-tracking);
+    text-wrap: balance;
   }
 
   p {
-    margin: 0 0 var(--space-lg);
+    margin: 0 0 var(--space-md);
     color: var(--color-muted);
+    text-wrap: pretty;
   }
 
   ul {
     margin: 0;
-    padding-left: var(--space-lg);
+    padding: 0;
+    list-style: none;
   }
 
   li + li {
@@ -75,11 +168,23 @@ const description = "There is no Cataly page at this address.";
   }
 
   a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--component-target);
     color: var(--color-accent);
+    text-underline-offset: 0.25em;
   }
 
   a:focus-visible {
     outline: var(--component-focus-width) solid var(--color-focus);
     outline-offset: var(--component-focus-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .board rect,
+    .board .frame {
+      animation: none;
+      transition: none;
+    }
   }
 </style>

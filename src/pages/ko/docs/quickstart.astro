@@ -1,4 +1,5 @@
 ---
+import Command from "../../../components/Command.astro";
 import DocLayout from "../../../layouts/DocLayout.astro";
 import { npmPackage, repository } from "../../../site";
 
@@ -70,18 +71,18 @@ const readmeKo = `${repository}/blob/main/README.ko.md`;
     연결이 끝나면 <a href="#동작-확인">동작을 확인하세요</a>.
   </p>
   <h3 id="linux-macos">설치 스크립트(Linux, macOS)</h3>
-  <pre><code>curl -fsSL https://raw.githubusercontent.com/vntrevx/Cataly/main/install.sh | sh</code></pre>
+  <Command command="curl -fsSL https://raw.githubusercontent.com/vntrevx/Cataly/main/install.sh | sh" name="설치 스크립트" />
   <p>
     <code>install.sh</code>는 최신 정식 릴리스를 받아 해시와 서명을 확인한 뒤 <code>~/.local/bin</code>에 <code>cataly</code>를 설치합니다.
   </p>
   <h3 id="npm">npm</h3>
-  <pre><code>npm install --global cataly</code></pre>
+  <Command command="npm install --global cataly" name="npm" />
   <h3 id="bun">Bun</h3>
-  <pre><code>bun add --global cataly</code></pre>
+  <Command command="bun add --global cataly" name="Bun" />
   <p>npm과 Bun은 <a href={npmPackage} hreflang="en">카탈리 공식 npm 패키지</a>로 같은 실행 파일을 설치합니다.</p>
 
   <h2 id="처음-설정">명령줄에서 처음 설정하기</h2>
-  <pre><code>cataly setup</code></pre>
+  <Command command="cataly setup" name="cataly setup" />
   <p>봇 토큰을 묻고 초대 링크를 보여준 다음 나머지를 준비합니다.</p>
   <ul>
     <li>요청을 쓰는 홈 방 <code>#cataly</code></li>

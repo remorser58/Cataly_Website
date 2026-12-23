@@ -1,5 +1,6 @@
 ---
 import "cataly-website-design/docs.css";
+import { mapHtml } from "cataly-website-design/docs";
 import { tokens } from "cataly-website-design/tokens";
 import SiteHead from "../components/SiteHead.astro";
 import { license, pagePaths, repository, type PageMeta as Props } from "../site";
@@ -26,6 +27,9 @@ const copy = {
     github: "GitHub 저장소", releases: "최신 릴리스", license: "MIT 라이선스", issues: "문제 알리기",
   },
 }[lang];
+// The map is made of the page's own section headings; a page of one or two needs none.
+const body = await Astro.slots.render("default");
+const sections = [...body.matchAll(/<h2\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, title]) => ({ id, title }));
 ---
 
 <!doctype html>
@@ -49,9 +53,11 @@ const copy = {
         </ul>
       </nav>
     </header>
-    <main class="doc" id="content">
-      <slot />
-    </main>
+    <div class="doc-page">
+      {sections.length > 2 && <Fragment set:html={mapHtml(sections, lang)} />}
+      <main class="doc" id="content" set:html={body} />
+    </div>
+    <span class="doc-status" role="status"></span>
     <footer class="doc-foot">
       <p>{copy.legal}</p>
       <ul>
@@ -61,5 +67,9 @@ const copy = {
         <li><a href={`${repository}/issues`}>{copy.issues}</a></li>
       </ul>
     </footer>
+    <script>
+      import { mountDocs } from "cataly-website-design/docs";
+      mountDocs(document.body);
+    </script>
   </body>
 </html>

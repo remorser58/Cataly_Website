@@ -1,4 +1,5 @@
 ---
+import Command from "../../components/Command.astro";
 import DocLayout from "../../layouts/DocLayout.astro";
 import { npmPackage, repository } from "../../site";
 
@@ -70,19 +71,19 @@ const readme = `${repository}#readme`;
     Once connected, <a href="#check-that-it-works">check that it works</a>.
   </p>
   <h3>Install script (Linux and macOS)</h3>
-  <pre><code>curl -fsSL https://raw.githubusercontent.com/vntrevx/Cataly/main/install.sh | sh</code></pre>
+  <Command command="curl -fsSL https://raw.githubusercontent.com/vntrevx/Cataly/main/install.sh | sh" name="Install script" />
   <p>
     <code>install.sh</code> downloads the newest stable release, checks its hashes and its signature, and
     puts <code>cataly</code> in <code>~/.local/bin</code>.
   </p>
   <h3>npm</h3>
-  <pre><code>npm install --global cataly</code></pre>
+  <Command command="npm install --global cataly" name="npm" />
   <h3>Bun</h3>
-  <pre><code>bun add --global cataly</code></pre>
+  <Command command="bun add --global cataly" name="Bun" />
   <p>npm and Bun install the same binary from the <a href={npmPackage}>official Cataly npm package</a>.</p>
 
   <h2 id="first-setup">First setup from the command line</h2>
-  <pre><code>cataly setup</code></pre>
+  <Command command="cataly setup" name="cataly setup" />
   <p>Setup asks for your bot token and prints an invite link. Then it sets up the rest:</p>
   <ul>
     <li>your home room, <code>#cataly</code>, where you write requests;</li>

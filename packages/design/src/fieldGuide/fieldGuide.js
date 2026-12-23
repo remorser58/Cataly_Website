@@ -195,7 +195,8 @@ function mountOnBoard(page, begin) {
     onSettle: () => map.settled(),
     onLayout: map.layout,
     onCamera: map.camera,
-    onTravel(i, u, still) { verdict(i, u, still); slip(i, u, still); },
+    onSetOff: slip.measure,
+    onTravel(i, u, still) { verdict(i, u, still); slip.paint(u, still); },
   });
   map.settled();
   // Without the board, Install goes straight to the static guide.

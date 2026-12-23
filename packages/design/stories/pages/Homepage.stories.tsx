@@ -6,6 +6,8 @@ const meta = {
   title: 'Pages/Homepage',
   component: Homepage,
   parameters: { layout: 'fullscreen' },
+  // Each story is a visit of its own: the place the last one left in the history entry (board.js) is not where the next begins.
+  beforeEach: () => { history.replaceState(null, ''); },
 } satisfies Meta<typeof Homepage>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -123,6 +125,48 @@ export const Narrowed: Story = {
     } finally {
       stage.style.right = '';
     }
+  },
+};
+
+/** While a move runs only transforms and opacities change, on boxes of their own: nothing has the page laid out or restyled as a whole. */
+export const Moving: Story = {
+  play: async ({ canvasElement }) => {
+    const stage = await ready(canvasElement), track = canvasElement.querySelector<HTMLElement>('.cv-track')!;
+    const [, , start, length] = (JSON.parse(track.dataset.segments!) as [string, string, number, number][]).find(([kind, id]) => kind === 'travel' && id === 'lanes')!;
+    const to = async (u: number) => {
+      window.scrollTo(0, (start + length * u) * Number(track.dataset.unit));
+      await waitFor(() => expect(stage).not.toHaveAttribute('data-settled'));
+      await waitFor(() => expect(stage).toHaveAttribute('data-settled'), { timeout: 5000 });
+    };
+    const styles = (text: string | null) => Object.assign(document.createElement('i').style, { cssText: text ?? '' });
+    const moved = new Set<Element>(), others = new Set<string>();
+    const watch = new MutationObserver(records => {
+      for (const { target, attributeName, oldValue } of records) {
+        const el = target as HTMLElement, name = el.getAttribute('class') ?? el.localName;
+        if (attributeName === 'inert') { others.add(`${name}: inert`); continue; }
+        const was = styles(oldValue), is = styles(el.getAttribute('style'));
+        for (const property of new Set([...was, ...is])) {
+          if (was.getPropertyValue(property) === is.getPropertyValue(property)) continue;
+          // The verdict's own steps are shares of the move that its opacities are made of (verdict.css).
+          if (property.startsWith('--vd-')) continue;
+          // A shape inside a drawing is laid out again whenever it moves.
+          if (['transform', 'opacity'].includes(property) && !(target as SVGElement).ownerSVGElement) moved.add(el); else others.add(`${name}: ${property}`);
+        }
+      }
+    });
+    await to(.3);
+    watch.observe(document.documentElement, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['style', 'inert'] });
+    try {
+      // Past the middle, where the next sheet takes over.
+      await to(.6);
+      await expect(stage.dataset.at).toBe('proof');
+      // And meanwhile no sheet takes input, wherever it lies.
+      for (const sheet of canvasElement.querySelectorAll('.cv-spread')) await expect(sheet.closest('[inert]')).not.toBeNull();
+    } finally {
+      watch.disconnect();
+    }
+    await expect(moved.size).toBeGreaterThan(5);
+    await expect([...others]).toEqual([]);
   },
 };
 

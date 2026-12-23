@@ -40,6 +40,7 @@ const round2 = n => Math.round(n * 100) / 100;
  *   paths: [number, number][][],
  *   roundC: number,
  *   onDwell: (index: number, fraction: number, screens: number) => void,
+ *   onSetOff: (index: number) => void,
  *   onTravel: (index: number, u: number, still: boolean) => void,
  *   onRest: (index: number) => void,
  *   onSettle: () => void,
@@ -51,8 +52,9 @@ const round2 = n => Math.round(n * 100) / 100;
  *   order); the board takes the path whose whole shape, at this screen's
  *   sheet size, comes closest to `roundC` (width over height). `begin` is the
  *   stop to stand at first; without it the visit's own history and the address
- *   say. `onTravel`
- *   gets the move under way (index of the stop it leaves) and its progress,
+ *   say. `onSetOff` gets a move (the index of the stop it leaves) before
+ *   anything is written for it, when measuring costs nothing, and again on
+ *   another screen; `onTravel` gets the move under way and its progress,
  *   or -1 at rest; `onRest` gets the stop the camera has come to rest on and
  *   `onSettle` is called whenever it has come to a standstill anywhere.
  *   `onLayout` gets every sheet's place on the board and on screen at the
@@ -64,7 +66,7 @@ const round2 = n => Math.round(n * 100) / 100;
  *   and the moves are longer where `touch` matches: a finger's flick carries
  *   further than a pull of a wheel.
  */
-export function mountBoard({ page, stage, world, night: nightLayer, paper, track, spreads, begin, paths, roundC, onDwell, onTravel, onRest, onSettle, onLayout, onCamera, reduce, touch }) {
+export function mountBoard({ page, stage, world, night: nightLayer, paper, track, spreads, begin, paths, roundC, onDwell, onSetOff, onTravel, onRest, onSettle, onLayout, onCamera, reduce, touch }) {
   const abort = new AbortController();
   const { signal } = abort;
   const sheets = spreads.filter(s => !s.overview);
@@ -72,7 +74,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
   const last = spreads.length - 1;
   let W = 0, H = 0, Hs = 1, pos = [], segments = [], total = 0, overview = null;
   let tune = {}, paperFloor = .5, ground = "", reveal = -1, boardNight = -1;
-  let current = 0, target = 0, stamp = 0, frame = 0, lastKey = "", restingOn = "", near = 0, rested = -1;
+  let current = 0, target = 0, stamp = 0, frame = 0, lastKey = "", restingOn = "", near = 0, rested = -1, setOff = -1;
 
   // A sheet's art is fetched by the board: the browser's own lazy loading
   // never fires behind the stage's clip. A picture that is not in memory yet
@@ -115,6 +117,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
       meltFeather: n("melt-feather"), meltDrift: n("melt-drift"), film: n("film"),
       tile: [tx, ty],
     };
+    for (const s of spreads) s.tint = css.getPropertyValue(`--color-${s.colour}`).trim();
   }
 
   // The paper marks: the loader's crescent and jewel, painted once as a
@@ -323,7 +326,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
     // The scroll budget for tools and tests: [kind, stop id, start, length] in screens of `unit` px.
     track.dataset.unit = String(Hs);
     track.dataset.segments = JSON.stringify(segments.map(g => [g.kind, spreads[g.i].el.id, +g.start.toFixed(3), g.len, g.kind === "travel" ? spreads[g.i + 1].move ?? "melt" : null]));
-    lastKey = "";
+    lastKey = ""; setOff = -1;
     // A resized window or a turned phone changes how long a screen of scroll
     // is. The page keeps the camera's place on the board (the same stop, the
     // same beat), not its offset in pixels, which would now be elsewhere.
@@ -354,6 +357,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
 
   function render(force = false) {
     const { a, b, u, f, dwell } = at(current);
+    if (dwell) setOff = -1; else if (setOff !== a) { setOff = a; onSetOff(a); }
     // The sheets kept ready are the stop the camera last rested on and its
     // neighbours. The set changes on arrival, while nothing moves, never in
     // the first frame of a move.
@@ -393,6 +397,11 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
         const i = s.i;
         const far = !wide && Math.abs(i - near) > 1;
         s.el.toggleAttribute("data-far", far);
+        // Only the sheet under a resting camera takes input, and from there Tab
+        // may go on to the next one. Said of each sheet and not of the board:
+        // that would restyle all of it in the first frame of every move.
+        const reach = resting && !far;
+        if (s.el.inert === reach) s.el.inert = !reach;
         // A sheet's art loads once the sheet can come into view and the page
         // has loaded (the opening art first).
         if (!far && artReady && !s.artRequested) requestArt(s);
@@ -431,16 +440,15 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
       onCamera({ cx, cy, scale, at: u < .5 ? a : b, closing: shown });
     }
     // The first layout only measures: the camera stands at the top until it is told where the reader is.
-    if (dwell && laidOut && rested !== a) { rested = a; onRest(a); }
+    if (dwell && laidOut && rested !== a) {
+      rested = a; onRest(a);
+      // What a phone shows past the sheet, under its toolbar and beyond the
+      // ends of the scroll. By its value: a variable here restyles the whole page.
+      document.documentElement.style.backgroundColor = spreads[a].tint;
+    }
     const now = u < .5 ? a : b;
     const id = spreads[now].el.id;
-    if (id !== restingOn) {
-      restingOn = id; stage.dataset.at = id; page.dataset.at = id;
-      // What a phone shows past the sheet, under its toolbar and beyond the ends of the scroll.
-      document.documentElement.style.backgroundColor = `var(--color-${spreads[now].colour})`;
-    }
-    // Only the sheet under a resting camera takes input.
-    if (world.inert === resting) world.inert = !resting;
+    if (id !== restingOn) { restingOn = id; stage.dataset.at = id; page.dataset.at = id; }
     // A move holds the departing stop at its end and the arriving one at its
     // start, including the instant the move begins (u = 0).
     if (dwell) onDwell(a, f, dwellOf(a).len);
@@ -637,7 +645,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
     destroy() {
       film?.stop(); finishCut?.();
       abort.abort(); resize.disconnect(); cancelAnimationFrame(frame); clearTimeout(frontsTimer);
-      probe.remove(); world.inert = false; stage.removeAttribute("data-board");
+      probe.remove(); sheets.forEach(s => { s.el.inert = false; }); stage.removeAttribute("data-board");
       document.documentElement.style.backgroundColor = "";
     },
   };

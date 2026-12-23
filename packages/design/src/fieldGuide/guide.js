@@ -9,9 +9,10 @@
 
 const ns = "http://www.w3.org/2000/svg";
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const percent = share => `${(share * 100).toFixed(2)}%`;
 
 export const guideHtml = `<nav class="cv-guide" aria-label="Board">
-  <a class="cv-crescent" href="#start" aria-label="See the whole board"><svg aria-hidden="true"><g></g><rect class="cv-view"></rect></svg></a>
+  <a class="cv-crescent" href="#start" aria-label="See the whole board"><span class="cv-map"><svg aria-hidden="true"></svg><i class="cv-view"></i></span></a>
   <button class="cv-jewel" type="button" data-advance aria-label="Go on"><svg viewBox="0 0 12 44" aria-hidden="true"><path class="cv-thread" d="M6 0v18"/><g class="cv-gem"><path d="M6 16 1 27l5 16z"/><path d="M6 16l5 11-5 16z"/></g></svg></button>
 </nav>`;
 
@@ -31,33 +32,34 @@ const TUGS = [1400, 9000];
 export function mountGuide(page, { sheets, advance, ahead }) {
   const controller = new AbortController(), { signal } = controller;
   const nav = page.querySelector(".cv-guide"), atlas = page.querySelector(".cv-atlas"), stage = page.querySelector(".cv-stage");
-  const map = nav.querySelector(".cv-crescent svg"), cells = map.querySelector("g"), view = map.querySelector(".cv-view");
+  const map = nav.querySelector(".cv-map"), cells = map.querySelector("svg"), view = map.querySelector(".cv-view");
   const jewel = nav.querySelector(".cv-jewel"), links = [...atlas.children];
   const faces = sheets.map(s => page.querySelector(`#${s.id}`));
-  let W = 1, H = 1, at = -1, away = null, toured = false;
+  let W = 1, H = 1, corner = { x: 0, y: 0 }, at = -1, away = null, toured = false;
 
   function layout({ box, sheets: placed }) {
     ({ w: W, h: H } = placed[0]);
     // Room for the frame around the outermost sheets; the sheets themselves
     // are drawn a little smaller than they are, or they would touch here.
-    const air = Math.max(W, H) * .1, inset = Math.min(W, H) * .1;
-    map.setAttribute("viewBox", `${box.x - air} ${box.y - air} ${box.w + air * 2} ${box.h + air * 2}`);
-    map.style.aspectRatio = `${box.w + air * 2} / ${box.h + air * 2}`;
-    const rect = (node, x, y, w, h) => {
-      for (const [name, value] of Object.entries({ x, y, width: w, height: h, rx: Math.min(w, h) * .12 })) node.setAttribute(name, value.toFixed(1));
-      return node;
-    };
+    const air = Math.max(W, H) * .1, inset = Math.min(W, H) * .1, w = W - inset * 2, h = H - inset * 2;
+    const width = box.w + air * 2, height = box.h + air * 2;
+    corner = { x: box.x - air, y: box.y - air };
+    map.style.setProperty("--shape", (width / height).toFixed(4));
+    cells.setAttribute("viewBox", `${corner.x} ${corner.y} ${width} ${height}`);
     cells.replaceChildren(...placed.map((s, i) => {
-      const cell = rect(document.createElementNS(ns, "rect"), s.x + inset, s.y + inset, W - inset * 2, H - inset * 2);
+      const cell = document.createElementNS(ns, "rect");
+      for (const [name, value] of Object.entries({ x: s.x + inset, y: s.y + inset, width: w, height: h, rx: Math.min(w, h) * .12 })) cell.setAttribute(name, value.toFixed(1));
       cell.toggleAttribute("data-read", i <= at);
       return cell;
     }));
-    rect(view, 0, 0, W, H);
+    const round = Math.min(W, H) * .12;
+    Object.assign(view.style, { width: percent(W / width), height: percent(H / height), borderRadius: `${percent(round / W)} / ${percent(round / H)}` });
     placed.forEach((s, i) => Object.assign(links[i].style, { left: `${s.left}px`, top: `${s.top}px`, width: `${s.width}px`, height: `${s.height}px` }));
   }
 
   function camera({ cx, cy, scale, at: stop, closing }) {
-    view.style.transform = `translate(${(cx - W / 2 / scale).toFixed(1)}px, ${(cy - H / 2 / scale).toFixed(1)}px) scale(${(1 / scale).toFixed(3)})`;
+    // In shares of its own size, which is a sheet's on the board.
+    view.style.transform = `translate(${percent((cx - corner.x) / W - .5 / scale)}, ${percent((cy - corner.y) / H - .5 / scale)}) scale(${(1 / scale).toFixed(3)})`;
     if (stop !== at) {
       at = stop;
       [...cells.children].forEach((cell, i) => cell.toggleAttribute("data-read", i <= at));
@@ -65,8 +67,9 @@ export function mountGuide(page, { sheets, advance, ahead }) {
     // Once the camera pulls back the board says it all itself.
     const gone = scale < .9;
     if (gone !== away) { away = gone; nav.toggleAttribute("data-away", gone); nav.inert = gone; }
-    atlas.inert = closing < 1;
-    if (closing === 1 && !toured) { toured = true; stage.toggleAttribute("data-tour", true); }
+    const whole = closing === 1;
+    if (atlas.inert === whole) atlas.inert = !whole;
+    if (whole && !toured) { toured = true; stage.toggleAttribute("data-tour", true); }
   }
 
   // The jewel is called after the part it leads to from where the camera stands.

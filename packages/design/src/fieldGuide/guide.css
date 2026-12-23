@@ -18,10 +18,14 @@ html:not([data-intro="skip"]) .fg-page:has([data-cataly-intro]) .cv-guide { opac
 .cv-guide :focus-visible { outline: var(--component-focus-width) solid currentColor; outline-offset: calc(-1 * var(--component-focus-width)); border-radius: var(--radius-control); }
 
 .cv-crescent { display: grid; place-items: center; min-width: var(--component-target); min-height: var(--component-target); color: inherit; }
-.cv-crescent svg { display: block; width: var(--component-guide-map); max-height: var(--component-guide-map); overflow: visible; }
-.cv-crescent g rect { fill: currentColor; fill-opacity: .34; transition: fill-opacity var(--motion-duration-long) var(--motion-easing-productive-standard); }
-.cv-crescent g rect[data-read] { fill-opacity: 1; }
-.cv-view { fill: var(--guide-mark); transform-origin: 0 0; }
+/* As wide or as high as `guideMap`, whichever the board is more of. */
+.cv-map { position: relative; display: block; width: calc(var(--component-guide-map) * min(1, var(--shape, 1))); aspect-ratio: var(--shape, 1); }
+.cv-map svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cv-map rect { fill: currentColor; fill-opacity: .34; transition: fill-opacity var(--motion-duration-long) var(--motion-easing-productive-standard); }
+.cv-map rect[data-read] { fill-opacity: 1; }
+/* The frame goes with the camera in every frame of a move. It is a box over
+   the drawing: a shape in it would be laid out anew each time it moved. */
+.cv-view { position: absolute; left: 0; top: 0; background: var(--guide-mark); transform-origin: 0 0; will-change: transform; }
 
 .cv-jewel {
   display: grid; justify-items: center; width: var(--component-target); margin-top: calc(-1 * var(--space-sm)); padding: 0 0 var(--space-xs);
@@ -118,6 +122,6 @@ html[data-jump] .cv-guide { view-transition-name: cv-guide; }
 :is(html)::view-transition-old(cv-sheet), :is(html)::view-transition-new(cv-sheet) { width: 100%; height: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cv-guide, .cv-crescent, .cv-jewel, .cv-gem, .cv-thread, .cv-jewel svg, .cv-crescent g rect, .cv-spread { transition: none; }
+  .cv-guide, .cv-crescent, .cv-jewel, .cv-gem, .cv-thread, .cv-jewel svg, .cv-map rect, .cv-spread { transition: none; }
   .cv-guide[data-tug] :is(.cv-gem, .cv-thread), .cv-stage[data-tour] .cv-spread { animation: none; }
 }

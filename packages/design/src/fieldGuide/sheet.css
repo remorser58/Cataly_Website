@@ -8,8 +8,10 @@
 .fg :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
 .fg :is(p, h2, h3, h4, figure) { margin: 0; }
 .fg :focus-visible { outline: var(--component-focus-width) solid var(--scene-accent, var(--color-focus)); outline-offset: var(--component-focus-offset); }
-/* A phone's own selection sets black on whatever the ground is. */
-.fg ::selection { background: var(--color-ruby); color: var(--color-ink); }
+/* A phone's own selection sets black on whatever the ground is. Asked for only
+   where there are words to select: whatever carries it is styled twice, and the
+   layers of a move are styled in every frame. */
+:is(.fg-opening, .fg-chapter, .fg-closing) :is(h1, h2, h3, p, q, li, dt, dd, code, b, strong, small, span, a, label, legend, textarea)::selection { background: var(--color-ruby); color: var(--color-ink); }
 .fg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ------------------------------------------------------------ scene colours */

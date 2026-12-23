@@ -60,13 +60,13 @@ export function mounting(wire) {
 const stories = new WeakMap();
 
 /**
- * @param {Element} instrument
+ * @param {Element} instrument shows the beginning of its story as it is mounted
  * @param {AbortSignal} signal
  * @param {(t: number) => void} show paints the story at `t`
  * @returns {() => void} takes the story over
  */
 export function story(instrument, signal, show) {
-  let told = null, held = false;
+  let told = 0, held = false;
   // What was read out of the reader's own doing is not true of the story.
   const hush = () => instrument.querySelector('output')?.replaceChildren();
   hush();
@@ -80,7 +80,7 @@ export function story(instrument, signal, show) {
       if (!held) return;
       held = false;
       hush();
-      if (told !== null) show(told);
+      show(told);
     },
   });
   signal.addEventListener('abort', () => stories.delete(instrument), {once: true});

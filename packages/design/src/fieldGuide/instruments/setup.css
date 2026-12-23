@@ -1,32 +1,59 @@
+@import "../../components/copyKey.css";
+
 .ct-strip, .ct-ticket { display: grid; width: 100%; gap: var(--space-lg); color: var(--scene-fg); }
 .ct-methods { min-width: 0; margin: 0; border: 0; padding: 0; }
 .ct-methods legend { margin-bottom: var(--space-sm); padding: 0; }
 .ct-tabs { display: flex; gap: var(--space-sm); }
 .ct-tabs label, .cti-stations label { position: relative; }
 .ct-tabs input, .cti-stations input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.st-cmd { display: flex; align-items: center; justify-content: space-between; gap: var(--space-ms); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md); }
-.st-cmd code { overflow-wrap: anywhere; line-height: var(--type-code-height); }
-.st-copy { flex: none; padding-inline: var(--space-md); }
-.fg .st-need { list-style: disc; padding-inline-start: var(--space-md); font-size: var(--type-small-size); line-height: var(--type-small-height); color: var(--scene-muted); }
-.st-need li + li { margin-top: var(--space-xs); }
+/* The path from the command to the first goal: what is done draws the thread
+   to what is next, and only that stands out. */
+.st-path > li { min-height: 0; padding-bottom: var(--space-sm); --node-at: calc(var(--component-target) / 2 + var(--component-line)); }
+.st-path > li:last-child { padding-bottom: 0; }
+.st-path > li::before { transition: transform var(--motion-duration-long) var(--motion-easing-expressive-standard); }
+.st-path > li[data-node="done"] { --drawn: 1; }
+.st-path > li > * { transition: color var(--motion-duration-medium), border-color var(--motion-duration-medium); }
+.st-path > li[data-node=""] > * { color: var(--scene-muted); border-color: transparent; }
+.st-cmd { display: flex; align-items: center; justify-content: space-between; gap: var(--space-ms); padding-left: var(--space-md); min-height: var(--component-target); }
+.st-cmd code { padding-block: var(--space-xs); overflow-wrap: anywhere; line-height: var(--type-code-height); }
+.st-cmd .copy-key { --key-ground: var(--scene-surface-strong); --key-ink: var(--scene-fg); --key-hover: var(--scene-fg); --key-on-hover: var(--scene-bg); align-self: stretch; }
+.st-step { display: flex; align-items: center; min-height: var(--component-target); padding-left: calc(var(--space-md) + var(--component-line)); }
 /* Fit check: a label column and a row of keys per question, so both rows
    start on one line and the answer reads straight down from them. */
 .ct-pick { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; column-gap: var(--space-lg); row-gap: var(--space-ms); }
 .ct-pick .ct-tabs { flex-wrap: wrap; }
 .ct-pick .fg-key { padding-inline: var(--space-ms); }
+.ct-own[hidden] { display: none; }
 .ct-stub { display: grid; gap: var(--space-xs); border-top: var(--component-line) solid var(--scene-line); padding-top: var(--space-md); }
 .ct-route { font: var(--type-subhead-weight) var(--type-subhead-size) / var(--type-subhead-height) var(--type-subhead-family); }
 .ct-ticket[data-verdict="no"] .ct-route { color: var(--scene-muted); text-decoration: line-through; text-decoration-color: var(--scene-warn); }
+.fg .ct-need { list-style: disc; padding-inline-start: var(--space-md); font-size: var(--type-small-size); line-height: var(--type-small-height); color: var(--scene-muted); }
+.ct-need li + li { margin-top: var(--space-xs); }
 
 /* Keep the longest script command readable on short phones. Aligning the
    legend with the keys frees a full line without shrinking their targets. */
-@media (max-width: 900px) and (max-height: 900px) {
-  .ct-strip { gap: var(--space-ms); }
-  .ct-methods legend { float: left; display: flex; align-items: center; min-height: var(--component-target); margin: 0 var(--space-md) 0 0; }
-  .st-cmd { padding: var(--space-xs) var(--space-sm); gap: var(--space-sm); }
-  .st-cmd[data-method="script"] code { word-break: break-all; }
-  .st-copy { min-width: var(--component-target); padding-inline: var(--space-sm); }
-  .st-need li + li { margin-top: 0; }
+@media (max-width: 900px) and (max-height: 900px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .ct-strip, .ct-ticket { gap: var(--space-ms); }
+  .ct-methods legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .st-cmd { padding-left: var(--space-ms); gap: var(--space-xs); }
+  .st-cmd[data-for="script"] code { word-break: break-all; }
+  .st-step { padding-left: calc(var(--space-ms) + var(--component-line)); }
+  .ct-stub { padding-top: var(--space-ms); }
+  .ct-need li + li { margin-top: 0; }
 }
-
-
+@media (max-width: 900px) and (max-height: 760px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) { .st-path > li { padding-bottom: var(--space-xs); } }
+/* Narrow: each question keeps its keys on one row; on the narrowest the keys
+   say which question they answer. */
+@container (max-width: 352px) {
+  .ct-pick { column-gap: var(--space-ms); }
+  .ct-methods .fg-key { padding-inline: var(--space-ms); }
+}
+@container (max-width: 300px) {
+  .ct-methods .ct-tabs { gap: var(--space-xs); }
+  .ct-methods .fg-key { padding-inline: var(--space-sm); }
+  .ct-pick { grid-template-columns: minmax(0, 1fr); }
+  .ct-pick > .fg-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-path > li::before, .st-path > li > * { transition: none; }
+}

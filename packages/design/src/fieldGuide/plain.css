@@ -1,0 +1,70 @@
+/* A screen too small to compose a sheet on (LEAST in fieldGuide.js): a page
+   zoomed to 400%, a window hardly larger than a card. There is no board there
+   and no camera. The same sheets follow one another as an ordinary document,
+   in the phone's composition (sheet.css), each as tall as what it says.
+   `!important` is for what a board writes on the elements themselves: a page
+   zoomed in the middle of a visit had one. */
+
+.fg-page[data-plain] :is(.cv-track, .cv-night, .cv-paper, .cv-veil, .cv-verdict, .cv-slip, .cv-atlas, .cv-guide, .fg-ticks), .fg-page[data-plain] .cv-stage::before { display: none; }
+.fg-page[data-plain] .cv-bar { position: absolute; }
+.fg-page[data-plain] .cv-stage { position: relative; height: auto; perspective: none; background: var(--color-paper); }
+.fg-page[data-plain] .cv-world { position: static; height: auto; visibility: visible !important; transform: none !important; transform-style: flat; will-change: auto; }
+.fg-page[data-plain] .cv-world :is(.fg-opening, .fg-chapter) { position: relative; display: block; inset: auto !important; width: auto !important; height: auto !important; transform: none !important; mask-image: none !important; }
+.fg-page[data-plain] .cv-world :is(.screen, .fg-screen) { position: relative; width: auto; height: auto; transform: none !important; }
+.fg-page[data-plain] .cv-world :is(.portrait, .request, .lane, .fg-bg, .fg-scene, .fg-head, .fg-states) { transform: none !important; opacity: 1 !important; }
+
+/* Every picture is whole with the title on its foot, whatever the instruments
+   ask for on short phones, and every beat has its own place. */
+.fg-page[data-plain] .fg-chapter { --art-band: calc(100vw * 2 / 3) !important; --art-top: 0px !important; --art-rise: 0% !important; --art-under: var(--space-xxl) !important; }
+.fg-page[data-plain] .cv-world .fg-screen { padding-bottom: var(--space-xxl); }
+.fg-page[data-plain] .fg-states { row-gap: var(--space-xxl); }
+.fg-page[data-plain] .fg-state { grid-area: auto; opacity: 1; visibility: visible; translate: none; }
+
+/* The opening in the order it tells: her portrait with the name on its foot, the goal, the lane. */
+.fg-page[data-plain] .cv-world .screen { display: grid; row-gap: var(--space-xl); padding: 0 var(--space-edge) var(--space-xxl); }
+.fg-page[data-plain] .fg-opening .follow { display: none; }
+.fg-page[data-plain] .fg-opening :is(.portrait, .world) { position: static; margin-inline: calc(-1 * var(--space-edge)); clip-path: none; }
+.fg-page[data-plain] .fg-opening .plate { position: static; height: auto; mask-image: linear-gradient(var(--color-shade) 52%, transparent); }
+.fg-page[data-plain] .fg-opening :is(.plate, .world) img { width: 100%; height: auto; aspect-ratio: 3 / 2; margin: 0; transform: none; }
+.fg-page[data-plain] .fg-opening :is(.plate, .world)::after { display: none; }
+.fg-page[data-plain] .fg-opening :is(.intro, .request, .lane) { position: static; padding: 0; opacity: 1; transform: none; text-align: left; }
+.fg-page[data-plain] .fg-opening .intro { margin-top: calc(-1 * var(--space-vast)); }
+.fg-page[data-plain] .fg-opening .intro > * { position: static; max-width: none; }
+/* The tail of the y hangs clear of the line under the name. */
+.fg-page[data-plain] .fg-opening .intro h1 { margin-bottom: .18em; }
+.fg-page[data-plain] .fg-opening .request p { margin-inline: 0; }
+.fg-page[data-plain] .fg-opening .request h2 { margin-bottom: var(--space-md); }
+.fg-page[data-plain] .fg-opening .request .guide-entry { margin-top: var(--space-md); }
+.fg-page[data-plain] .fg-opening :is(.request, .lane) h2 { font-size: var(--type-title-size); }
+.fg-page[data-plain] .fg-opening .lane :is(p, .guide-entry) { opacity: 1; visibility: visible; }
+
+/* The invitation ends the document, on the paper. */
+.fg-page[data-plain] .fg-closing { position: static; width: auto; padding: var(--space-xxl) var(--space-edge); opacity: 1 !important; translate: none; }
+
+/* Wide and low, the composition of a phone on its side: the picture stands
+   left with the title on its foot, never taller than the window, and all that
+   is read and handled follows on the right. */
+@media (min-width: 560px) and (max-height: 500px) {
+  /* No guide hangs in the margin here: it is only as wide as a notch asks for. */
+  .fg-page[data-plain] { --space-edge: max(6vw, env(safe-area-inset-left, 0px)); }
+  .fg-page[data-plain] .fg-chapter { --art-band: min(var(--words) * 2 / 3, 90svh) !important; --art-under: var(--space-xl) !important; }
+  .fg-page[data-plain] #control { --art-under: var(--space-md) !important; }
+  .fg-page[data-plain] .fg-states { grid-area: 1 / 2 / -1 / -1; padding-top: var(--space-xl); }
+  .fg-page[data-plain] .fg-state { grid-template: none; }
+  .fg-page[data-plain] .fg-state > * { grid-area: auto; align-self: start; }
+  /* The opening too: the name and her portrait fill the first window side by
+     side, the line under the name included; the world stands right of the lane. */
+  .fg-page[data-plain] .cv-world .screen { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-xl); align-items: center; }
+  .fg-page[data-plain] .fg-opening :is(.portrait, .intro) { grid-row: 1; align-self: start; }
+  .fg-page[data-plain] .fg-opening .request { grid-column: 1 / -1; }
+  .fg-page[data-plain] .fg-opening :is(.world, .lane) { grid-row: 3; }
+  .fg-page[data-plain] .fg-opening :is(.portrait, .world) { grid-column: 2; margin-inline-start: 0; }
+  .fg-page[data-plain] .fg-opening :is(.plate, .world) img { aspect-ratio: auto; height: min(100svh, 50vw); }
+  .fg-page[data-plain] .fg-opening .plate { mask-image: linear-gradient(to right, transparent, var(--color-shade) 34%), linear-gradient(var(--color-shade) 52%, transparent); mask-composite: intersect; }
+  .fg-page[data-plain] .fg-opening .world img { mask-image: linear-gradient(to right, transparent, var(--color-shade) 34%), linear-gradient(transparent, var(--color-shade) 12%, var(--color-shade) 78%, transparent); mask-composite: intersect; }
+  .fg-page[data-plain] .fg-opening .intro { margin-top: var(--component-bar); }
+  .fg-page[data-plain] .fg-opening .intro h1 { font-size: clamp(4rem, (100svh - var(--component-bar) - 3 * var(--verb) * var(--type-display-height) - 2.5rem) / 1.18, 14vw); }
+  /* The bar's dark ground is for the picture; the words beside it need none. */
+  .fg-page[data-plain] .cv-bar::before { left: 50%; }
+  .fg-page[data-plain] .fg-closing > * { max-width: var(--component-measure); }
+}

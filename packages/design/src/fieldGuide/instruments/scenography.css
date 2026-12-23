@@ -1,85 +1,163 @@
-/* Whole-sheet instruments: an unframed exposure and a paper inspection record. */
-.fg-chapter { --shot: 0; --depth: 0; }
-[data-whole] { --cy-gap: var(--space-xxl); --cy-clearance: calc(var(--space-foot) + var(--cy-gap) + var(--cy-cap-height, 0rem) + var(--space-xl)); }
-:is(#proof, #lanes) :is(.fg-head, .fg-cap) { pointer-events: none; }
-:is(#proof, #lanes) .fg-cap a { pointer-events: auto; }
-.cy-section, .cy-file { position: relative; width: 100%; height: 100%; }
-.lane-film, .cy-window, .cy-glass { position: absolute; inset: 0; }
-.lane-film { cursor: ew-resize; touch-action: pan-y; }
-.cy-readout, .cy-binding, .cy-report { position: absolute; width: var(--component-column); }
-.cy-readout { left: var(--space-edge); bottom: var(--cy-clearance); display: grid; gap: var(--space-lg); pointer-events: none; }
-.cy-caption { display: grid; gap: var(--space-sm); }
-.cy-caption b, .cy-report strong { font: var(--type-lead-weight) var(--type-lead-size)/var(--type-lead-height) var(--type-lead-family); letter-spacing: var(--type-lead-tracking); }
-.cy-caption span { overflow-wrap: anywhere; }
-.cy-scale { display: grid; width: min(100%, calc(var(--space-vast) * 3)); color: var(--scene-muted); font-size: var(--type-small-size); pointer-events: auto; }
-.cy-scale input { width: 100%; height: var(--component-target); margin: 0; appearance: none; background: transparent; cursor: ew-resize; }
-.cy-scale input::-webkit-slider-runnable-track { height: var(--space-xs); background: var(--scene-muted); }
-.cy-scale input::-moz-range-track { height: var(--space-xs); background: var(--scene-muted); }
-.cy-scale input::-webkit-slider-thumb { appearance: none; width: var(--space-lg); height: var(--space-lg); margin-top: calc((var(--space-xs) - var(--space-lg)) / 2); border-radius: 50%; border: var(--component-focus-width) solid var(--scene-bg); background: var(--scene-accent); }
-.cy-scale input::-moz-range-thumb { width: var(--space-lg); height: var(--space-lg); border-radius: 50%; border: var(--component-focus-width) solid var(--scene-bg); background: var(--scene-accent); }
-.cy-binding { right: var(--space-edge); bottom: var(--cy-clearance); display: flex; align-items: center; gap: var(--space-md); font-size: var(--type-small-size); }
-.cy-binding button { flex-shrink: 0; }
-.cy-glass { width: 100%; height: 100%; border: 0; padding: 0; background: transparent; color: var(--scene-fg); user-select: none; touch-action: pan-y; }
-.fg-art [data-instrument] .cy-glass { cursor: crosshair; }
-.cy-lens { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: calc(var(--component-target) * 3); aspect-ratio: 1; border-radius: 50%; border: var(--component-focus-width) solid var(--color-paper); outline: var(--component-line) solid var(--scene-fg); backdrop-filter: saturate(1.35) contrast(1.15); }
-.cy-lens b { color: var(--scene-bg); background: var(--scene-fg); padding: var(--space-xs) var(--space-sm); font: var(--type-small-weight) var(--type-small-size)/var(--type-small-height) var(--type-small-family); }
-.fg-art [data-instrument] .cy-glass:focus-visible { outline: none; }
-.cy-glass:focus-visible .cy-lens { outline: var(--component-focus-width) solid var(--scene-accent); outline-offset: var(--component-focus-offset); }
-.cy-report { right: var(--space-edge); bottom: calc(var(--cy-clearance) + var(--component-target) + var(--space-md)); padding: var(--space-lg); }
-.cy-report small { display: block; color: var(--color-paper-quiet); font-size: var(--type-caption-size); }
-.cy-report dl { margin: var(--space-md) 0 0; }
-.cy-report dl > div { display: flex; justify-content: space-between; gap: var(--space-sm); padding-block: var(--space-xs); border-top: var(--component-line) solid var(--color-paper-mark); font-size: var(--type-small-size); }
-.cy-report dd { margin: 0; font-weight: var(--type-small-weight); }
-.cy-report div:last-child dd { color: var(--scene-accent); }
-.cy-file[data-inspecting=true] .cy-lens b { visibility: hidden; }
-/* The evidence reticle follows the stone at (510, 513) in the source image.
-   object-fit: cover chooses the larger source-to-frame scale. */
-#proof { --cy-image-width: calc(100vw - var(--space-edge) - var(--component-column) + var(--space-xxl)); --cy-image-height: 100svh; --cy-anchor-x: .5; --cy-anchor-y: .26; --cy-fit: max(var(--cy-image-width) / 1536, var(--cy-image-height) / 1024); }
-.cy-file { --cy-stone-x: calc(var(--cy-offset-x, 0px) + (var(--cy-image-width) - 1536 * var(--cy-fit)) * var(--cy-anchor-x) + 510 * var(--cy-fit)); --cy-stone-y: calc(var(--cy-offset-y, 0px) + (var(--cy-image-height) - 1024 * var(--cy-fit)) * var(--cy-anchor-y) + 513 * var(--cy-fit)); }
-.cy-lens { left: var(--cy-stone-x); top: var(--cy-stone-y); }
-@media (min-width: 901px) {
-  :is(#control, #ops, #workers, #proof) .fg-portrait { width: calc(100% - var(--space-edge) - var(--component-column) + var(--space-xxl)); }
-  /* All four strips carry a piece of the exposure, including the two below
-     the annotation. Only their density falls off under the text. */
-  #lanes .negative .fg-portrait { width: 100%; mask-image: linear-gradient(to right, color-mix(in srgb, var(--color-shade) 14%, transparent), color-mix(in srgb, var(--color-shade) 22%, transparent) 40%, var(--color-shade) 65%); }
-}
-#lanes { --cy-plate-step: var(--space-lg); --cy-plate-rise: var(--space-sm); }
-#lanes .fg-bg > .fg-portrait { opacity: 0; }
-.exposure, .negative { position: absolute; inset: 0; }
-.exposure { perspective: var(--component-board-perspective); }
-.negative { clip-path: inset(0 calc(75% - var(--n) * 25%) 0 calc(var(--n) * 25%)); transform-origin: calc(var(--n) * 25% + 12.5%) center; transform: translateX(calc((var(--n) - 1.5) * var(--depth) * var(--cy-plate-step))) translateY(calc((1.5 - var(--n)) * var(--depth) * var(--cy-plate-rise))); }
-/* A choice in an instrument pushes the camera in a little on its scene. The
-   picture keeps its edges: hard cuts across it read as a broken image. */
-@media (prefers-reduced-motion: no-preference) {
+/* What a reader handles in the picture itself: a lane's strips, the lens, the
+   raised palm, the lights outside. Whatever sits on a thing in the picture is
+   placed in percent of the picture (`.fg-pic`, sheet.css). */
+.fg-chapter { --shot: 0; }
+/* A choice in an instrument pushes the camera in a little on its scene. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) and (min-height: 641px) {
   .fg-bg > .fg-portrait { scale: calc(1 + var(--shot) * .08); transform-origin: center top; transition: scale var(--motion-duration-long) var(--motion-easing-expressive-entrance), opacity var(--motion-duration-long) var(--motion-easing-productive-entrance); }
+  .fg-pic { scale: calc(1 + var(--shot) * .08); transition: scale var(--motion-duration-long) var(--motion-easing-expressive-entrance); }
 }
-/* Phones: the scene is only the band, so a whole-scene instrument's controls
-   follow the title in the column like every other sheet's, its caption right
-   after them, and the report opens into the room left below. The drag
-   surface and the glass still cover the whole sheet (their containing block
-   is the sheet face once the boxes between are static). */
-@media (max-width: 900px) {
-  [data-whole] .fg-state { align-content: start; }
-  [data-whole] .fg-state > .fg-art { position: static; }
-  [data-whole] .fg-state > .fg-cap { grid-row: auto; align-self: start; }
-  .cy-section, .cy-file { position: static; height: auto; }
-  .cy-readout, .cy-binding { position: relative; left: auto; right: auto; bottom: auto; width: auto; }
-  .cy-readout { gap: var(--space-ms); }
-  .cy-report { left: var(--space-edge); right: auto; bottom: calc(var(--space-foot) + var(--sheet-hidden, 0px)); width: min(var(--component-measure), calc(100% - 2 * var(--space-edge))); padding: var(--space-md); }
-  /* Strips rise less, so the highest never reaches the bar's links. */
-  #lanes { --cy-plate-step: var(--space-sm); --cy-plate-rise: var(--space-xs); }
-  /* Phones never crop the band picture: no push-in while a beat plays. */
-  .fg-bg > .fg-portrait { scale: none; }
-  /* The band shows the whole picture, centred: the stone sits at its own
-     place in that box, shifted by the margin beside it. */
-  #proof { --cy-image-width: min(100vw, var(--art-band) * 3 / 2); --cy-image-height: calc(var(--cy-image-width) * 2 / 3); --cy-offset-x: calc((100vw - var(--cy-image-width)) / 2); --cy-offset-y: var(--art-top); }
-  .cy-lens { left: clamp(calc(var(--component-target) + var(--space-sm)), var(--cy-stone-x), calc(100% - var(--component-target))); top: min(var(--cy-stone-y), calc(var(--art-top) + var(--art-band) - var(--space-huge) - var(--component-target) - var(--space-sm))); width: calc(var(--component-target) * 2); }
-  .cy-file[data-inspecting=true] .cy-lens { visibility: hidden; }
-  .cy-file[data-inspecting=true] .cy-glass:focus-visible .cy-lens { visibility: visible; }
+
+/* Where a thing in the picture is handled, the picture keeps clear of the
+   column: it ends a little way under its edge, as `.fg-pic` counts on. */
+@media (min-width: 901px) and (min-height: 641px) {
+  :is(#proof, #control, #ops, #workers) .fg-portrait { width: calc(100% - var(--space-edge) - var(--component-column) + var(--space-xxl)); }
 }
-/* Short phones run other bands under the bar (sheet.css). The stone sits
-   mid-picture, so the evidence band stays below the bar: the lens then fits
-   between the bar and the title instead of covering both. */
-@media (max-width: 900px) and (max-height: 760px) {
+
+/* ------------------------------------------------------------ a lane */
+/* The picture in four strips, one for each thing a lane has of its own. They
+   stand apart while the sheet rests and close for every move, so a move only
+   ever carries the whole picture. A strip and its key are one thing: both read
+   --n, --open and --up. They part to the left, off the last one, which keeps
+   the edge of the screen; the first still stands clear of the column (--cut).
+   The picture leans right (--lean), so that no cut runs through her face. */
+#lanes {
+  --open: 1; --lean: 7%; --cut: max(38%, calc(var(--space-edge) + var(--component-column) + var(--space-huge)));
+  --after: 0px; --strip: calc((100% - var(--cut) - var(--after)) / 4); --apart: var(--space-ms); --rise: var(--space-lg); --sliver: calc(var(--cut) - var(--lean));
+}
+.cv-stage[data-travelling] #lanes { --open: 0; }
+.exposure, .negative { position: absolute; inset: 0; }
+/* Half a pixel of overlap: closed, the strips are one picture without seams. */
+.negative { clip-path: inset(0 calc(var(--after) + (3 - var(--n)) * var(--strip) - .5px) 0 calc(var(--cut) + var(--n) * var(--strip))); }
+.negative::after {
+  content: ""; position: absolute; inset: 0; background: var(--scene-bg); opacity: calc(var(--open) * (1 - var(--up)) * .42);
+  transition: opacity var(--motion-duration-long) var(--motion-easing-productive-standard);
+}
+.negative, .ln-strip {
+  --up: 0; transform: translate3d(calc((var(--n) - 3) * var(--open) * var(--apart)), calc(var(--up) * var(--open) * -1 * var(--rise)), 0);
+  transition: transform var(--component-settle-time) var(--component-settle-curve);
+}
+:is(.negative, .ln-strip)[data-on] { --up: 1; }
+@media (hover: hover) {
+  :is(.ln-strip:hover, #lanes:has(.ln-strip:nth-of-type(1):hover) .negative:nth-child(1), #lanes:has(.ln-strip:nth-of-type(2):hover) .negative:nth-child(2),
+    #lanes:has(.ln-strip:nth-of-type(3):hover) .negative:nth-child(3), #lanes:has(.ln-strip:nth-of-type(4):hover) .negative:nth-child(4)):not([data-on]) { --up: .4; }
+}
+.ln-strips {
+  position: absolute; inset: 0 0 calc(var(--space-foot) + var(--sheet-hidden, 0px)) var(--cut); min-width: 0; margin: 0; padding: 0; border: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); pointer-events: auto; touch-action: pan-y;
+}
+.ln-strip { position: relative; display: grid; align-items: end; padding-inline: calc(var(--apart) / 2); }
+.ln-strip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ln-strip .fg-key { background: var(--scene-bg); }
+.ln-strip input:focus-visible + .fg-key { outline: var(--component-focus-width) solid var(--scene-accent); outline-offset: var(--component-focus-offset); }
+
+/* What the strip in hand holds: all four share one place, so the column never moves. */
+.ln-read { display: grid; }
+.ln-part {
+  grid-area: 1 / 1; display: grid; align-content: start; justify-items: start; opacity: 0; visibility: hidden;
+  transition: opacity var(--motion-duration-short) var(--motion-easing-productive-exit), visibility 0s linear var(--motion-duration-short);
+}
+.ln-part[data-on] { opacity: 1; visibility: visible; transition: opacity var(--motion-duration-medium) var(--motion-easing-productive-entrance) var(--motion-duration-short), visibility 0s linear var(--motion-duration-short); }
+.ln-part b { font: var(--type-lead-weight) var(--type-lead-size) / var(--type-lead-height) var(--type-lead-family); letter-spacing: var(--type-lead-tracking); }
+.ln-part p { margin-top: var(--space-xs); }
+.ln-part :is(code, q) { margin-top: var(--space-ms); padding-left: var(--space-ms); border-left: var(--component-focus-width) solid var(--scene-accent); color: var(--scene-muted); line-height: var(--type-code-height); overflow-wrap: anywhere; }
+
+/* Left of the first strip the picture stays where it is: on a wide sheet as
+   the ground for the words, on a phone as the sliver the strips part into. */
+#lanes .fg-bg > .fg-portrait { clip-path: inset(0 calc(100% - var(--sliver)) 0 0); }
+@media (min-width: 901px) and (min-height: 641px) {
+  /* The title keeps the head of the column; what is read about a strip lies at
+     its foot, on one line with the keys. */
+  #lanes .fg-column { grid-template-rows: auto minmax(0, 1fr); }
+  #lanes .fg-state { align-content: end; }
+  #lanes .fg-portrait {
+    left: var(--lean); right: auto; width: 100%;
+    mask-image: linear-gradient(to right, transparent, color-mix(in srgb, var(--color-shade) 14%, transparent) 14%, color-mix(in srgb, var(--color-shade) 22%, transparent) calc(var(--cut) - var(--lean) - 5%), var(--color-shade) calc(var(--cut) - var(--lean) + 9%));
+  }
+}
+@media (max-width: 900px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  /* The strips are the band; their keys stand on its faded foot, above the title. */
+  #lanes { --lean: 0%; --apart: var(--space-sm); --sliver: calc(3 * var(--apart)); --cut: var(--sliver); --rise: var(--space-sm); }
+  .ln-strips { inset: var(--art-top) var(--after) auto var(--cut); height: calc(var(--art-band) - var(--art-under) - var(--space-sm)); }
+  .ln-strips { grid-template-columns: repeat(4, minmax(min-content, 1fr)); }
+  .ln-strip .fg-key { padding: 0 calc(var(--space-xs) / 2); font-size: var(--type-caption-size); line-height: 1.15; text-align: center; }
+}
+@media (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  /* The picture is as wide as its band is high, in the middle of its half. */
+  #lanes { --cut: calc(var(--art-middle) - var(--art-band) * .75 + var(--sliver)); --after: calc(100% - var(--art-middle) - var(--art-band) * .75); }
+}
+/* A picture this small has no room for its keys: they take the words' width. */
+@media (min-width: 560px) and (max-height: 360px), (min-width: 560px) and (max-width: 700px) and (max-height: 500px) { .ln-strips { left: var(--space-edge); right: calc(100% - var(--space-edge) - var(--words)); } .ln-strip { padding-inline: calc(var(--space-xs) / 2); transform: translate3d(0, calc(var(--up) * -1 * var(--rise)), 0); } }
+@media (max-width: 559px) and (max-height: 760px), (max-width: 900px) and (min-height: 501px) and (max-height: 760px) {
+  /* The bar covers the head of a short phone's band: leave the keys room below it. */
+  #lanes { --art-band: max(min(100vw * 2 / 3, 30svh), calc(var(--component-bar) + var(--component-target) + var(--space-huge) + var(--space-md))); }
+}
+
+/* ------------------------------------------------------------ the lens */
+.pf-stone { left: 33.2%; top: 50.1%; }
+.pf-lens {
+  position: absolute; left: 0; top: 0; width: var(--component-lens-size); aspect-ratio: 1; border-radius: 50%;
+  pointer-events: auto; touch-action: none; cursor: grab; will-change: transform;
+}
+.pf-lens[data-held] { cursor: grabbing; }
+.pf-lens svg { display: block; width: 100%; height: 100%; overflow: visible; transform: scale(var(--size, 1)); transition: scale var(--component-settle-time) var(--component-settle-curve); }
+@media (hover: hover) { .pf-lens:hover svg { scale: 1.05; } }
+.pf-lens[data-held] svg { scale: 1.08; }
+.lens-rim { fill: none; stroke: var(--color-paper); stroke-width: 5; }
+.lens-line { fill: none; stroke: color-mix(in srgb, var(--color-paper-ink) 62%, transparent); stroke-width: 1; }
+.lens-shine { fill: none; stroke: color-mix(in srgb, var(--color-paper) 82%, transparent); stroke-width: 2.5; stroke-linecap: round; }
+.lens-jewel { fill: var(--color-ruby-deep); stroke: var(--color-paper); stroke-width: 2; stroke-linejoin: round; }
+
+/* The record on paper. Its second layer, what the checks found, shows only
+   inside the lens (--lx, --ly, --lr), a little larger as a lens makes it. */
+.pf-report { position: relative; padding: var(--space-lg); overflow: hidden; overflow: clip; }
+.pf-head { display: flex; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-md); }
+.pf-head .fg-label { color: var(--color-paper-quiet); }
+.pf-head :is(q, strong) { font: var(--type-lead-weight) var(--type-lead-size) / var(--type-lead-height) var(--type-lead-family); letter-spacing: var(--type-lead-tracking); }
+.pf-head q { background: linear-gradient(var(--color-ruby-deep), var(--color-ruby-deep)) 0 58% / 0 var(--component-focus-width) no-repeat; transition: background-size var(--motion-duration-long) var(--motion-easing-expressive-entrance), color var(--motion-duration-long); }
+.pf-call { min-width: var(--cell); text-align: center; opacity: 0; translate: 0 var(--space-sm); transition: opacity var(--motion-duration-long) var(--motion-easing-expressive-entrance), translate var(--motion-duration-long) var(--motion-easing-expressive-entrance); }
+.pf-call strong { color: var(--color-ruby-deep); }
+.pf[data-called] .pf-head q { background-size: 100% var(--component-focus-width); color: var(--color-paper-quiet); }
+.pf[data-called] .pf-call { opacity: 1; translate: none; transition-delay: var(--motion-duration-medium); }
+.pf-report { --cell: 7.75rem; }
+.pf-rows { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
+.pf-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--cell); align-items: center; min-height: 3.5rem; border-top: var(--component-line) solid var(--color-paper-mark); }
+.pf-row input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pf-row b { text-align: center; font: var(--type-small-weight) var(--type-small-size) / var(--type-small-height) var(--type-small-family); color: var(--color-paper-quiet); transition: color var(--motion-duration-medium); }
+.pf-row b[data-tone="ok"] { color: var(--color-mint-deep); }
+.pf-row b[data-tone="warn"] { color: var(--color-ruby-deep); }
+.pf-row code { display: block; font-size: var(--type-caption-size); color: var(--color-paper-ink); }
+@media (hover: hover) { .pf-row:hover { background: color-mix(in srgb, var(--color-paper-mark) 34%, transparent); } }
+.fg-art [data-instrument] .pf-row:has(input:focus-visible) { outline: var(--component-focus-width) solid var(--color-ruby-deep); outline-offset: calc(-1 * var(--component-focus-width)); }
+.pf-truth {
+  position: absolute; inset: 0; padding: inherit; pointer-events: none; background: var(--color-paper);
+  clip-path: circle(calc(var(--lr, 0%) / var(--component-lens-zoom)) at var(--lx, 0%) var(--ly, 0%)); transform: scale(var(--component-lens-zoom)); transform-origin: var(--lx, 0%) var(--ly, 0%);
+}
+
+@media (max-width: 900px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .pf-lens { width: var(--component-lens-size-narrow); }
+  .pf-report { padding: var(--space-md); --cell: 6.25rem; }
+  .pf-head { padding-bottom: var(--space-ms); }
+  .pf-row { min-height: 3rem; }
+}
+/* The one light sheet keeps its picture under the bar on short phones too:
+   the bar's ink would be lost on it, and the lens needs the room between bar
+   and title. The record gives up a little air for that. */
+@media (max-width: 559px) and (max-height: 760px), (max-width: 900px) and (min-height: 501px) and (max-height: 760px) {
   #proof { --art-top: var(--component-bar); --art-rise: 12%; }
+  #proof .fg-column { row-gap: var(--space-md); }
+  #proof .fg-state { row-gap: var(--space-lg); }
+  .pf-report { padding-block: var(--space-ms); }
+  .pf-head { padding-bottom: var(--space-sm); }
+  .pf-row { min-height: var(--component-target); }
+}
+@media (max-width: 559px) and (max-height: 600px), (max-width: 900px) and (min-height: 501px) and (max-height: 600px) {
+  #proof { --art-band: min(24svh, 36vw); }
+  #proof .fg-state { row-gap: var(--space-md); }
+  .pf-report { padding-block: var(--space-sm); }
+}
+@media (min-width: 560px) and (max-height: 360px) { .pf-lens { width: min(var(--component-lens-size-narrow), 29svh); } .pf-report { padding-block: var(--space-ms); } .pf-head { padding-bottom: var(--space-sm); } .pf-row { min-height: var(--component-target); } }
+@container (max-width: 300px) { .pf-report { --cell: 5rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .negative, .negative::after, .ln-strip, .ln-part, .ln-part[data-on], .pf-lens svg, .pf-head q, .pf-call, .pf-row b { transition: none; }
 }

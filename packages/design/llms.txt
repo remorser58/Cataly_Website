@@ -11,7 +11,12 @@ src/fieldGuide/fieldGuide.js — page markup and mounting (bar, track, stage, sh
 src/fieldGuide/content.js — chapter copy, art and structure in reading order.
 src/fieldGuide/sheet.js, sheet.css — one chapter sheet, its beats and layout.
 src/fieldGuide/opening.ts, opening.css — the opening sheet and loader hookup.
-src/fieldGuide/instruments/ — install, fit, brief, sentence, room, lanes, evidence, approval, ops, workers; base.css holds shared primitives.
+src/fieldGuide/guide.js, guide.css — the board in miniature, the jewel that leads on, and the closing board's links.
+src/fieldGuide/slip.js — the sealed request that crosses between sheets.
+src/fieldGuide/plain.css — the sheets as an ordinary document, for a screen too small for the board.
+src/fieldGuide/walk.js — Tab through every part in reading order.
+src/fieldGuide/instruments/ — setup (install, fit), signal (brief, room), objects (lanes, evidence), control (approval), operations (watch, workers); base.css holds shared primitives, stage.js the story, drag and placing rules.
+src/components/copyKey.js, copyKey.css, visitor.js — the key that takes a command along; the visitor's own machine.
 src/components/Homepage.tsx, Sheet.tsx — React wrappers for Storybook (the site renders pageHtml() on the server instead).
 src/components/openingIntro.ts, intro.css — first-visit loader: server-rendered markup (declarative shadow root) and the <head> gate that decides it before the first paint.
 src/assets/ — imagery, fonts, licences and provenance (assets.json).

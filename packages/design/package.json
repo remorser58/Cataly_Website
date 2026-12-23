@@ -10,6 +10,7 @@
     "./field-guide": "./src/fieldGuide/fieldGuide.js",
     "./styles.css": "./src/fieldGuide/styles.css",
     "./docs.css": "./src/docs/docs.css",
+    "./copy-key": "./src/components/copyKey.js",
     "./tokens.css": "./generated/tokens.css",
     "./tokens": "./generated/tokens.ts",
     "./assets/*": "./src/assets/*"

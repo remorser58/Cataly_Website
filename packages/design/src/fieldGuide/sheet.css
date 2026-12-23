@@ -8,6 +8,8 @@
 .fg :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
 .fg :is(p, h2, h3, h4, figure) { margin: 0; }
 .fg :focus-visible { outline: var(--component-focus-width) solid var(--scene-accent, var(--color-focus)); outline-offset: var(--component-focus-offset); }
+/* A phone's own selection sets black on whatever the ground is. */
+.fg ::selection { background: var(--color-ruby); color: var(--color-ink); }
 .fg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ------------------------------------------------------------ scene colours */
@@ -50,6 +52,19 @@
    (board.js); one already in memory is simply there. */
 .fg-portrait { transition: opacity var(--motion-duration-long) var(--motion-easing-productive-entrance); }
 .fg-portrait[data-pending] { opacity: 0; }
+
+/* The scene: what a reader handles in the picture itself. `.fg-pic` lies
+   exactly on the picture as the sheet shows it (object-fit and all, and the
+   push-in of an instrument's choice), so a thing in the picture has one place
+   in percent at every size of screen. The layer takes no input of its own. */
+.fg-scene { position: absolute; inset: 0; z-index: 3; container-type: size; pointer-events: none; }
+.fg-pic {
+  --pw: calc(100cqw - var(--space-edge) - var(--component-column) + var(--space-xxl)); --pic-w: max(var(--pw), 150cqh); --pic-top: calc((100cqh - var(--pic-w) / 1.5) * .26);
+  position: absolute; top: var(--pic-top); right: calc((var(--pw) - var(--pic-w)) / 2); width: var(--pic-w); aspect-ratio: 3 / 2;
+  transform-origin: 50% calc(-1 * var(--pic-top));
+}
+[data-col="right"] .fg-pic { right: auto; left: calc((var(--pw) - var(--pic-w)) / 2); }
+.fg-pic > * { position: absolute; translate: -50% -50%; pointer-events: auto; }
 
 /* Column: title, then the live beat (instrument, caption), then the beat marks. */
 .fg-column {
@@ -94,18 +109,6 @@
 .fg-ticks li { width: var(--space-md); height: var(--space-xs); border-radius: var(--radius-round); background: var(--scene-line); transition: width var(--motion-duration-medium) var(--motion-easing-productive-standard), background-color var(--motion-duration-medium); }
 .fg-ticks li.is-on { width: var(--space-xl); background: var(--scene-accent); }
 
-/* Whole-scene instruments (lane split, evidence lens) take the sheet itself;
-   the column keeps only the title and caption over a scrim. */
-/* preserve-3d would make the column the art's containing block; whole-scene
-   art must resolve against the sheet face instead. */
-[data-whole] .fg-column { position: static; transform-style: flat; }
-[data-whole] .fg-state { align-content: end; }
-[data-whole] .fg-head { position: relative; z-index: 2; }
-[data-whole] .fg-state { position: static; }
-[data-whole] .fg-state > .fg-art { position: absolute; inset: 0; z-index: 1; }
-[data-whole] .fg-state > .fg-cap { position: relative; z-index: 2; align-self: end; grid-row: 2; }
-[data-whole] .fg-states { grid-template-rows: minmax(0, 1fr) auto; }
-
 /* Shared atoms for instruments. */
 .fg-art code { font-family: var(--type-code-family); font-size: var(--type-code-size); font-weight: var(--type-code-weight); }
 .fg-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-lg); row-gap: var(--space-sm); }
@@ -121,12 +124,12 @@
    screen has the height for it, otherwise smaller and centred, its sides
    fading into the ground. It is never cropped. The beat marks follow the
    tallest beat instead of waiting at the foot of the screen. */
-@media (max-width: 900px) {
-  .fg-chapter { --art-band: min(100vw * 2 / 3, 42svh); --art-top: var(--component-bar); --art-rise: 12%; }
-  .fg-screen { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--art-top) + var(--art-band) - var(--space-huge)); }
+@media (max-width: 900px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .fg-chapter { --art-band: min(100vw * 2 / 3, 42svh); --art-top: var(--component-bar); --art-rise: 12%; --art-under: var(--space-huge); }
+  .fg-screen { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--art-top) + var(--art-band) - var(--art-under)); padding-bottom: calc(max(var(--space-foot), var(--component-target)) + var(--sheet-hidden, 0px)); }
   [data-col="right"] .fg-screen { grid-template-columns: minmax(0, 1fr); }
   .fg-column, [data-col="right"] .fg-column { grid-column: 1; row-gap: var(--space-lg); }
-  .fg-chapter:not([data-whole]) .fg-column { grid-template-rows: auto auto auto; align-content: start; }
+  .fg-column { grid-template-rows: auto auto auto; align-content: start; }
   .fg-portrait, [data-col="right"] .fg-portrait {
     top: var(--art-top); left: 50%; right: auto; translate: -50% 0; width: auto; max-width: 100%; height: var(--art-band); aspect-ratio: 3 / 2;
     --side: clamp(0%, (100vw - var(--art-band) * 3 / 2) * 100, 12%);
@@ -135,21 +138,61 @@
     mask-composite: intersect;
   }
   .fg-bg::after { content: ""; position: absolute; inset: var(--art-top) 0 auto; height: var(--art-band); background: var(--component-scrim-narrow); }
+  .fg-pic, [data-col="right"] .fg-pic { top: var(--art-top); left: 50%; right: auto; translate: -50% 0; width: auto; height: var(--art-band); }
   .fg-cap h3 { font-size: var(--type-body-size); font-weight: var(--type-small-weight); margin-bottom: var(--space-xs); }
   .fg-cap p { font-size: var(--type-small-size); line-height: var(--type-small-height); }
 }
 /* Short phones need the bar's height for the beat: the band starts at the
    top again, under the bar's own dark ground (board.css). */
-@media (max-width: 900px) and (max-height: 760px) {
+@media (max-width: 559px) and (max-height: 760px), (max-width: 900px) and (min-height: 501px) and (max-height: 760px) {
   .fg-chapter { --art-band: min(100vw * 2 / 3, 30svh); --art-top: 0px; --art-rise: 0%; }
   .fg-head h2 { font-size: var(--type-lead-size); line-height: var(--type-lead-height); }
 }
 /* The shortest phones (toolbars shown): a smaller whole picture and one step
    less air between parts, so every beat fits above its marks. */
-@media (max-width: 900px) and (max-height: 600px) {
+@media (max-width: 559px) and (max-height: 600px), (max-width: 900px) and (min-height: 501px) and (max-height: 600px) {
   .fg-chapter { --art-band: min(100vw * 2 / 3, 24svh); }
   .fg-column, [data-col="right"] .fg-column { row-gap: var(--space-md); }
   .fg-state { row-gap: var(--space-md); }
+}
+/* A phone on its side, or any window as low: too low for a column under a
+   picture. The picture stands left with the title on its foot and the caption
+   under it; the instrument stands right of them, its full height. Between the
+   notch and the column there is always room for the guide (guide.css). */
+@media (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .fg-page { --component-bar: 3.25rem; --space-edge: max(6vw, calc(env(safe-area-inset-left, 0px) + 3rem)); }
+  .fg-chapter { --beside: 1; --share: .5; --words: calc((100vw - 2 * var(--space-edge) - var(--space-xl)) * var(--share)); --art-top: var(--component-bar); --art-band: min(var(--words) * 2 / 3, 100svh - var(--component-bar) - 9.5rem); --art-under: 2.5rem; --art-middle: calc(var(--space-edge) + min(var(--words) / 2, var(--art-band) * .95)); }
+  .fg-screen, [data-col="right"] .fg-screen { padding-top: var(--art-top); padding-bottom: calc(var(--space-md) + var(--sheet-hidden, 0px)); }
+  .fg-column, [data-col="right"] .fg-column { grid-template: auto minmax(0, 1fr) auto / var(--words) minmax(0, 1fr); gap: var(--space-ms) var(--space-xl); align-content: stretch; }
+  /* Where the column is zoomed to fit (sheet.js, --fit) the title keeps its place under the picture. */
+  .fg-head { grid-area: 1 / 1; padding-top: calc((var(--art-band) - var(--art-under)) / var(--fit, 1)); }
+  .fg-head h2 { font-size: var(--type-lead-size); line-height: var(--type-lead-height); }
+  .fg-states { grid-area: 1 / 1 / -1 / -1; }
+  .fg-state { grid-template: minmax(0, 1fr) / var(--words) minmax(0, 1fr); column-gap: var(--space-xl); align-content: stretch; }
+  .fg-art { grid-area: 1 / 2; align-self: center; }
+  .fg-cap { grid-area: 1 / 1; align-self: end; }
+  .fg-column:has(.fg-ticks) .fg-cap { margin-bottom: var(--space-md); }
+  .fg-ticks { grid-area: 3 / 1; }
+  .fg-portrait, [data-col="right"] .fg-portrait { --side: 12%; }
+  :is(.fg-portrait, .fg-pic), [data-col="right"] :is(.fg-portrait, .fg-pic) { left: var(--art-middle); }
+}
+/* The narrow ones give the instrument a little more than half, and the words
+   that then run longer more of the height. */
+@media (min-width: 560px) and (max-width: 700px) and (max-height: 500px) { .fg-chapter { --share: .45; --art-band: min(var(--words) * 2 / 3, 36svh); } }
+/* A phone on its side under its browser's bars: the picture takes what the
+   words leave of the height. */
+@media (min-width: 560px) and (max-height: 360px) {
+  .fg-page { --component-bar: 2.75rem; }
+  .fg-chapter { --art-band: min(var(--words) * 2 / 3, 30svh); --art-under: var(--space-xl); }
+  .fg-screen, [data-col="right"] .fg-screen { padding-bottom: calc(var(--space-sm) + var(--sheet-hidden, 0px)); }
+  .fg-column, [data-col="right"] .fg-column { row-gap: var(--space-sm); }
+}
+/* A computer's low window (a laptop under its browser's bars) keeps the wide
+   composition with a step less air. */
+@media (min-width: 901px) and (min-height: 641px) and (max-height: 780px) {
+  .fg-page { --space-top: 5.25rem; --space-foot: 2rem; }
+  .fg-head h2 { font-size: min(var(--type-title-size), 7svh); }
+  .fg-column, .fg-state { row-gap: var(--space-lg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fg-state, .fg-state[data-pos="on"], .fg-ticks li, .fg-portrait { transition: none; }

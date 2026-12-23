@@ -1,23 +1,117 @@
-/* A single tape with four index marks, not four independent cards. */
 .ci { display: grid; gap: var(--space-lg); width: min(100%, var(--component-measure)); }
+.ci-detail { min-height: calc(var(--type-small-size) * var(--type-small-height)); color: var(--scene-muted); font-size: var(--type-small-size); line-height: var(--type-small-height); }
+/* The jewel is what a hand takes hold of, here as in the guide. */
+:is(.ci-head, .ci-plug svg) path { fill: var(--scene-accent); }
+:is(.ci-head, .ci-plug svg) path:last-child { fill: color-mix(in srgb, var(--scene-accent) 72%, var(--color-shade)); }
+.ci-head, .ci-plug svg { filter: none; transition: scale var(--component-settle-time) var(--component-settle-curve); }
+
+/* ------------------------------------------------------------ the watch */
+/* One tape of a quarter of an hour with four looks marked on it, and the room
+   it reports to. --at is how far along the tape the playhead is, 0 to 1. */
+.ci-watch { --at: 0; }
 .ci-spool { display: flex; align-items: center; gap: var(--space-md); }
-.ci-time { font: var(--type-numeral-weight) var(--type-numeral-size)/var(--type-numeral-height) var(--type-numeral-family); letter-spacing: var(--type-numeral-tracking); }
-.ci-time, .ci-stops { font-variant-numeric: tabular-nums; }
-.ci-dial { width: var(--component-target); fill: none; stroke: var(--scene-muted); stroke-width: var(--component-line); }
-.ci-dial path { stroke: var(--scene-accent); stroke-width: var(--component-focus-width); stroke-linecap: round; }
-.ci-stops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ci-stops button { position: relative; display: grid; align-content: start; justify-items: start; gap: var(--space-xs); min-height: var(--component-target); padding: var(--space-ms) var(--space-xs) 0 0; border: 0; border-top: var(--component-line) solid var(--scene-line); background: transparent; color: var(--scene-fg); font: var(--type-small-weight) var(--type-small-size)/var(--type-small-height) var(--type-small-family); text-align: left; }
-.ci-stops small { color: var(--scene-muted); font-size: var(--type-caption-size); }
-.ci-stops [aria-pressed=true]::before { content: ''; position: absolute; top: calc(-1 * var(--component-focus-width)); left: 0; width: var(--space-xl); height: var(--component-focus-width); background: var(--scene-accent); }
-.ci-stops [aria-pressed=true] small { color: var(--scene-accent); }
-.ci-play, .ci-switch { justify-self: start; }
-.ci-detail, .ci-route { color: var(--scene-muted); font-size: var(--type-small-size); line-height: var(--type-small-height); }
-.ci-play + .ci-detail, .ci-switch + .ci-route { margin-top: calc(var(--space-sm) - var(--space-lg)); }
-/* Sockets and actual routing are the diagram. The output remains selectable by drag. */
-.ci-wiring { display: grid; grid-template-columns: auto minmax(var(--space-xl), 1fr) auto; grid-template-rows: repeat(2, var(--component-target)); row-gap: var(--space-md); align-items: center; }
-.ci-wiring [data-action=select-output] { grid-row: 1 / 3; touch-action: none; }
-.ci-wiring svg { grid-column: 2; grid-row: 1 / 3; width: 100%; height: 100%; }
-.ci-wiring path { fill: none; stroke: var(--scene-line); stroke-width: var(--component-focus-width); vector-effect: non-scaling-stroke; }
-.ci-wiring .ci-patched { stroke: var(--scene-accent); }
-.ci-wiring [aria-disabled=true] { color: var(--scene-muted); }
-.ci-bay[data-online=false] [data-action=connect-remote] { border-style: dashed; }
+.ci-time { font: var(--type-numeral-weight) var(--type-numeral-size) / var(--type-numeral-height) var(--type-numeral-family); letter-spacing: var(--type-numeral-tracking); font-variant-numeric: tabular-nums; }
+.ci-play { flex: none; width: calc(var(--component-target) * 1.2); height: calc(var(--component-target) * 1.2); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--scene-fg); }
+.ci-play svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ci-play circle { fill: none; stroke: var(--scene-line); stroke-width: 1.5; }
+.ci-play .ci-ring { stroke: var(--scene-accent); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--at)); }
+.ci-play path { fill: currentColor; transition: fill var(--motion-duration-quick); }
+@media (hover: hover) { .ci-play:hover circle:first-child { fill: var(--scene-surface-strong); } }
+.ci-play:active path { fill: var(--scene-accent); }
+.ci-rest, .ci-watch[data-playing] .ci-go { visibility: hidden; }
+.ci-watch[data-playing] .ci-rest { visibility: visible; }
+
+.ci-tape { position: relative; container-type: inline-size; padding-top: calc(var(--component-target) / 2 + var(--space-md) + var(--space-xs)); touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.ci-tape[data-held] { cursor: grabbing; }
+.ci-tape::before, .ci-tape::after { content: ""; position: absolute; left: 0; top: calc(var(--component-target) / 2 - var(--component-line)); width: 100%; height: var(--component-focus-width); background: var(--scene-line); }
+.ci-tape::after { background: var(--scene-accent); transform: scaleX(var(--at)); transform-origin: 0 0; }
+.ci-tape input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.ci-tape ol { display: grid; }
+.ci-tape li { grid-area: 1 / 1; justify-self: start; display: grid; margin-left: calc(var(--m) * 100%); translate: -50% 0; text-align: center; color: var(--scene-muted); font-size: var(--type-small-size); font-weight: var(--type-small-weight); line-height: var(--type-small-height); transition: color var(--motion-duration-medium); }
+.ci-tape li:first-child { translate: none; text-align: left; }
+.ci-tape li:last-child { justify-self: end; margin-left: 0; translate: none; text-align: right; }
+.ci-tape li small { font-size: var(--type-caption-size); font-variant-numeric: tabular-nums; transition: color var(--motion-duration-medium); }
+.ci-tape li[data-on] { color: var(--scene-fg); }
+.ci-tape li[data-on] small { color: var(--scene-accent); }
+.ci-head { position: absolute; left: 0; top: calc(var(--component-target) / 2 - var(--space-md)); width: var(--space-md); height: var(--space-xl); overflow: visible; translate: calc(var(--at) * 100cqw - 50%) 0; }
+@media (hover: hover) { .ci-tape:hover .ci-head { scale: 1.12; } }
+.ci-tape[data-held] .ci-head { scale: 1.2; }
+.ci-tape input:focus-visible ~ .ci-head { outline: var(--component-focus-width) solid var(--scene-accent); outline-offset: 0; border-radius: var(--radius-slip); }
+
+/* The room is quiet: one line stands empty until there is something to say. */
+.ci-room { display: grid; gap: var(--space-xs); padding: var(--space-ms) var(--space-md); }
+.ci-room p { font-size: var(--type-small-size); line-height: var(--type-small-height); }
+.ci-quiet, .ci-room [data-merge] { grid-area: 3 / 1; transition: opacity var(--motion-duration-medium) var(--motion-easing-productive-standard), translate var(--component-settle-time) var(--component-settle-curve), visibility 0s; }
+.ci-quiet { color: var(--scene-muted); }
+.ci-room [data-merge] { opacity: 0; visibility: hidden; translate: 0 var(--space-ms); }
+.ci-watch[data-posted] [data-merge] { opacity: 1; visibility: visible; translate: none; }
+.ci-watch[data-posted] .ci-quiet { opacity: 0; visibility: hidden; transition-duration: 0s; }
+
+/* ------------------------------------------------------------ the cable */
+.ci-wiring { position: relative; display: grid; grid-template: repeat(2, var(--component-thread-step)) / auto minmax(var(--space-huge), 1fr) auto auto; align-items: center; column-gap: var(--space-ms); }
+.ci-lane { grid-area: 1 / 1 / 3; padding: var(--space-ms) var(--space-md); }
+.ci-lane b { font: var(--type-small-weight) var(--type-small-size) / var(--type-small-height) var(--type-small-family); }
+.ci-sockets { display: contents; }
+.ci-socket { position: relative; grid-column: 3; display: flex; align-items: center; gap: var(--space-ms); min-height: var(--component-target); }
+.ci-socket input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+.ci-socket i { flex: none; width: var(--space-xl); height: var(--space-xl); border: var(--component-focus-width) solid color-mix(in srgb, var(--scene-fg) 46%, var(--scene-bg)); border-radius: 50%; transition: border-color var(--motion-duration-medium), scale var(--component-settle-time) var(--component-settle-curve); }
+.ci-socket span { display: grid; }
+.ci-socket b { font: var(--type-small-weight) var(--type-small-size) / var(--type-small-height) var(--type-small-family); }
+.ci-socket small { color: var(--scene-ok); font-size: var(--type-caption-size); line-height: var(--type-caption-height); }
+.ci-bay:not([data-online]) [data-link] { color: var(--scene-muted); }
+.ci-bay:not([data-online]) .ci-socket:last-child i { border-style: dashed; }
+@media (hover: hover) { .ci-socket:hover i { border-color: var(--scene-fg); } }
+.ci-socket i[data-near] { scale: 1.25; border-color: var(--scene-accent); }
+.ci-bay[data-route="running"] input:checked + i { border-color: var(--scene-accent); border-style: solid; }
+.fg-art [data-instrument] .ci-socket:has(input:focus-visible) { outline: var(--component-focus-width) solid var(--scene-accent); outline-offset: var(--component-focus-offset); border-radius: var(--radius-control); }
+/* The remote machine's own switch. */
+.ci-power { grid-area: 2 / 4; display: grid; place-items: center; width: var(--component-target); height: var(--component-target); padding: 0; border: 0; background: none; }
+.ci-power i { position: relative; width: 2.25rem; height: 1.25rem; border-radius: var(--radius-round); background: var(--scene-surface-strong); box-shadow: inset 0 0 0 var(--component-line) color-mix(in srgb, var(--scene-fg) 46%, var(--scene-bg)); transition: background-color var(--motion-duration-medium); }
+.ci-power i::before { content: ""; position: absolute; left: .1875rem; top: .1875rem; width: .875rem; height: .875rem; border-radius: 50%; background: var(--scene-fg); transition: transform var(--component-settle-time) var(--component-settle-curve); }
+.ci-power[aria-checked="true"] i { background: var(--scene-ok); }
+.ci-power[aria-checked="true"] i::before { background: var(--scene-bg); transform: translateX(1rem); }
+.ci-cable { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ci-cable path { fill: none; stroke: color-mix(in srgb, var(--scene-fg) 46%, var(--scene-bg)); stroke-width: 2.5; stroke-linecap: round; transition: stroke var(--motion-duration-medium); }
+.ci-bay[data-route="running"] .ci-cable path { stroke: var(--scene-accent); }
+.ci-bay[data-route="waiting"] .ci-cable path { stroke-dasharray: 1 7; }
+.ci-plug { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: var(--component-target); height: var(--component-target); cursor: grab; touch-action: none; }
+.ci-plug svg { width: .875rem; height: 1.75rem; }
+@media (hover: hover) { .ci-plug:hover svg { scale: 1.18; } }
+.ci-bay[data-held] .ci-plug { cursor: grabbing; }
+.ci-bay[data-held] .ci-plug svg { scale: 1.25; }
+
+/* ------------------------------------------------------------ the lights */
+/* Out until something out there answers; then a point with four rays. */
+.fg-pic .fg-light { width: calc(var(--component-lamp-size) * 1.6); aspect-ratio: 1; overflow: visible; pointer-events: none; }
+.fg-light path { fill: var(--color-light); stroke: var(--color-ruby); stroke-width: .7; opacity: 0; transform: scale(.2) rotate(-45deg); transform-origin: 50% 50%; transition: transform var(--component-settle-time) var(--component-settle-curve), opacity var(--motion-duration-medium); }
+.fg-light[data-lit] path { opacity: 1; transform: none; }
+.fg-light circle { fill: none; stroke: var(--color-light); stroke-width: .7; opacity: 0; transform-origin: 50% 50%; }
+.fg-light[data-lit] circle { animation: fg-light-on var(--motion-duration-signature) var(--motion-easing-expressive-entrance); }
+@keyframes fg-light-on { from { opacity: .95; transform: scale(.3); } to { opacity: 0; transform: scale(2.4); } }
+
+@media (max-width: 900px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .ci { gap: var(--space-ms); }
+  .ci-wiring { column-gap: var(--space-sm); }
+  .ci-lane { padding: var(--space-sm) var(--space-ms); }
+  .ci-socket { gap: var(--space-sm); }
+  .fg-pic .fg-light { width: var(--component-lamp-size); }
+}
+@container (max-width: 352px) {
+  .ci-tape li { font-size: var(--type-caption-size); }
+  .ci-wiring { grid-template-columns: auto minmax(var(--space-xl), 1fr) auto auto; column-gap: var(--space-xs); }
+  .ci-lane { padding: var(--space-sm); }
+  .ci-lane b { font-size: var(--type-caption-size); }
+  .ci-socket i { width: 1.75rem; height: 1.75rem; }
+}
+/* The lowest screens: a smaller clock. */
+@media (min-width: 560px) and (max-height: 360px) {
+  .ci { gap: var(--space-sm); }
+  .ci-time { font-size: var(--type-title-size); }
+  .ci-play { width: var(--component-target); height: var(--component-target); }
+}
+/* Too narrow for four names side by side: the one that counts is named. */
+@container (max-width: 280px) { .ci-tape li:not([data-on]) span { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .ci-head, .ci-plug svg, .ci-tape li, .ci-tape li small, .ci-quiet, .ci-room [data-merge], .ci-socket i, .ci-power i, .ci-power i::before, .ci-cable path, .fg-light path { transition: none; }
+  .fg-light[data-lit] circle { animation: none; }
+}

@@ -62,7 +62,7 @@
 .fg-opening .gauge { position: absolute; left: 0; top: 0; width: var(--wide); height: var(--plate-top); visibility: hidden; pointer-events: none; }
 
 /* Intro: the verbs, the wordmark, one line of identification. */
-.fg-opening .intro { position: absolute; inset: 0; padding: var(--space-edge); transform: translateY(calc(-135svh * var(--phase))); pointer-events: none; }
+.fg-opening .intro { position: absolute; inset: 0; padding: 0 var(--space-edge); transform: translateY(calc(-135svh * var(--phase))); pointer-events: none; }
 .fg-opening .verbs { position: absolute; top: calc(var(--component-bar) + var(--space-xl)); font-family: var(--type-title-family); font-size: var(--type-title-size); font-weight: var(--type-title-weight); line-height: var(--type-display-height); letter-spacing: var(--type-display-tracking); }
 .fg-opening .intro h1 { position: absolute; bottom: calc(7svh + var(--hidden)); left: var(--space-edge); font-family: var(--type-display-family); font-size: var(--component-intro-word); font-weight: var(--type-display-weight); line-height: 1; letter-spacing: var(--type-display-tracking); }
 .fg-opening .description { position: absolute; bottom: calc(4svh + var(--hidden)); font-size: var(--type-body-size); line-height: var(--type-body-height); }
@@ -114,11 +114,14 @@
    As the goal comes in, the verbs and wordmark fade where they stand instead
    of sliding up: across a phone's full width they would run through the
    picture and the bar. */
-@media (max-width: 700px) {
+@media (max-width: 559px), (max-width: 700px) and (min-height: 501px) {
+  /* The wordmark stands high enough for what hangs from the ball of its y
+     (guide.css): the jewel, as large as it is there, and its tug. */
+  .fg-page { --word-foot: max(9svh, 3.74vw + (var(--component-guide-jewel) + var(--component-guide-tug)) * var(--jewel)); }
   .fg-opening .screen {
     --start-height: calc(100vw * 2 / 3); --start-zoom: 1; --start-edge: 12%; --plate-top: 20svh;
     --verbs-end: calc(var(--component-bar) + var(--space-xl) + 3 * var(--type-title-size) * var(--type-display-height));
-    --word-top: calc(91svh - var(--hidden) - 31vw);
+    --word-top: calc(100svh - var(--word-foot, 9svh) - var(--hidden) - 31vw);
     --start-top: max(calc(var(--verbs-end) + var(--space-md)), calc((var(--verbs-end) + var(--word-top)) / 2 - 100vw / 3));
   }
   .fg-opening .intro { transform: translateY(calc(-8svh * var(--phase))); opacity: clamp(0, 1 - var(--phase) * 3, 1); }
@@ -126,6 +129,25 @@
     width: 100%; height: auto; aspect-ratio: 3 / 2; margin-top: calc(var(--component-bar) + var(--space-lg));
     mask-image: linear-gradient(transparent, var(--color-shade) 12%, var(--color-shade) 78%, transparent);
   }
-  .fg-opening .intro h1 { font-size: 31vw; bottom: calc(9svh + var(--hidden)); }
+  .fg-opening .intro h1 { font-size: 31vw; bottom: calc(var(--word-foot, 9svh) + var(--hidden)); }
   .fg-opening .description { bottom: calc(5svh + var(--hidden)); }
+}
+/* On its side the goal stands under the settled picture in what height is left. */
+@media (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  /* The verbs keep below the bar's dark ground for as long as there is height
+     for it; the wordmark takes what they leave. */
+  .fg-opening .intro { --verb: clamp(1.5rem, 9svh, var(--type-lead-size)); --verbs-top: clamp(var(--component-bar) + var(--space-sm), 21svh, var(--component-bar) + var(--space-xl)); }
+  .fg-opening .verbs { top: var(--verbs-top); font-size: var(--verb); }
+  .fg-opening .intro h1 { font-size: min(var(--component-intro-word), 93svh - var(--verbs-top) - 3 * var(--verb) * var(--type-display-height)); }
+  .fg-opening :is(.lane h2, .follow) { font-size: min(var(--type-display-size), 30svh); }
+  .fg-opening .request h2 { margin-bottom: 0; font-size: var(--type-title-size); }
+  .fg-opening .request p { max-width: none; }
+  .fg-opening .request .guide-entry { margin-top: 0; }
+}
+/* Narrow phones: the line and the jewel that hangs from the y (guide.css) do
+   not fit side by side. The line takes two rows, clear of both the jewel and
+   the wordmark, which stands a little higher for it. */
+@media (max-width: 389px) {
+  .fg-page { --word-foot: calc(9svh + var(--space-ms)); }
+  .fg-opening .description { bottom: calc(3svh + var(--hidden)); max-width: calc(100% - 2 * var(--space-edge) - var(--space-vast)); line-height: var(--type-subhead-height); text-wrap: balance; }
 }

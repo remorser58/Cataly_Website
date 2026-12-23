@@ -3,7 +3,7 @@
    solid surface that groups, a paper object you handle. No glass, blur,
    glow or decorative pills (DESIGN.md). */
 
-.fg-art [data-instrument], .fg-art .example-log { min-width: 0; margin: 0; }
+.fg-art [data-instrument] { min-width: 0; margin: 0; }
 .fg-art [data-instrument] [hidden] { display: none !important; }
 .fg-art [data-instrument] :is(button, select, a, label) { cursor: pointer; }
 .fg-art [data-instrument] [aria-disabled="true"] { cursor: default; }
@@ -51,11 +51,34 @@
 .fg-button--quiet:active { background: var(--scene-surface-strong); color: var(--scene-fg); }
 .fg-button[aria-disabled="true"], .fg-button:disabled { opacity: .45; pointer-events: none; }
 
+/* Thread: steps that follow one another on one line. A node is lit once its
+   step is done and ringed while it is the next; the thread is drawn from each
+   node to the next as far as `--drawn` (0 to 1) of that step. Nodes sit at the
+   first line of their step, so a step may take any height. */
+.fg-thread { display: grid; --node: var(--component-thread-node); --node-at: calc(var(--component-thread-step) / 2); }
+.fg-thread > li {
+  --drawn: 0; position: relative; display: grid; align-content: start; min-height: var(--component-thread-step); padding-left: calc(var(--node) + var(--space-md));
+  background: linear-gradient(var(--scene-line), var(--scene-line)) no-repeat calc((var(--node) - var(--component-focus-width)) / 2) 0 / var(--component-focus-width) 100%;
+}
+.fg-thread > li:first-child { background-position-y: var(--node-at); }
+.fg-thread > li:last-child { background-size: var(--component-focus-width) var(--node-at); }
+.fg-thread > li:not(:last-child)::before {
+  content: ""; position: absolute; left: calc((var(--node) - var(--component-focus-width)) / 2); top: var(--node-at); width: var(--component-focus-width); height: 100%;
+  background: var(--scene-accent); transform: scaleY(var(--drawn)); transform-origin: 0 0;
+}
+.fg-thread > li::after {
+  content: ""; position: absolute; left: 0; top: calc(var(--node-at) - var(--node) / 2); width: var(--node); height: var(--node); border-radius: 50%;
+  border: var(--component-focus-width) solid color-mix(in srgb, var(--scene-fg) 45%, var(--scene-bg)); background: var(--scene-bg);
+  transition: background-color var(--motion-duration-medium), border-color var(--motion-duration-medium);
+}
+.fg-thread > li:is([data-node="on"], [data-node="done"])::after { border-color: var(--scene-accent); }
+.fg-thread > li[data-node="done"]::after { background: var(--scene-accent); }
+
 /* Status: a state in words, coloured only by its meaning. */
 .fg-status { font-size: var(--type-small-size); font-weight: var(--type-small-weight); color: var(--scene-muted); }
 .fg-status[data-tone="ok"] { color: var(--scene-ok); }
 .fg-status[data-tone="warn"] { color: var(--scene-warn); }
 
 @media (prefers-reduced-motion: reduce) {
-  .fg-key, .fg-button { transition: none; }
+  .fg-key, .fg-button, .fg-thread > li::after { transition: none; }
 }

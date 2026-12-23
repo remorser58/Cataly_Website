@@ -1,0 +1,31 @@
+/* The copy key (copyKey.js). One box whatever it says; the tick is drawn over
+   its mark once the command is with the reader. Refused, it keeps its mark: the
+   selection on the command is the answer then. Where it stands gives it its
+   colours: the ground and ink it rests in, and the pair a pointer brings up. */
+.copy-key {
+  --key-ground: transparent; --key-ink: currentColor; --key-hover: var(--color-ruby); --key-on-hover: var(--color-ink);
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm);
+  min-width: calc(var(--component-target) * 2.25); min-height: var(--component-target); padding: 0 var(--space-ms);
+  border: 0; border-radius: calc(var(--radius-control) - var(--component-line));
+  background: var(--key-ground); color: var(--key-ink); cursor: pointer; text-decoration: none;
+  font: var(--type-small-weight) var(--type-small-size) / 1 var(--type-small-family);
+  transition: background-color var(--motion-duration-quick) var(--motion-easing-productive-standard), color var(--motion-duration-quick);
+}
+@media (hover: hover) { .copy-key:hover { background: var(--key-hover); color: var(--key-on-hover); } }
+.copy-key:active { background: var(--color-ruby); color: var(--color-ink); }
+.copy-key svg { flex: none; width: var(--space-md); height: var(--space-md); overflow: visible; }
+.copy-key path {
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: opacity var(--motion-duration-quick), stroke-dashoffset var(--motion-duration-medium) var(--motion-easing-expressive-entrance) var(--motion-duration-quick);
+}
+.copy-key .mark-done { stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.copy-key:is([data-answer="copied"], [data-answer="sent"]) .mark-done { stroke-dashoffset: 0; opacity: 1; }
+.copy-key:not([data-sends]) .mark-send, .copy-key:not([data-load]) .mark-load, .copy-key:is([data-sends], [data-load]) .mark-copy, .copy-key:is([data-answer="copied"], [data-answer="sent"]) :is(.mark-copy, .mark-send) { opacity: 0; }
+/* Narrow, and a phone on its side: the mark says it, so the command beside it
+   keeps its line. */
+@media (max-width: 600px), (max-width: 960px) and (max-height: 440px) {
+  .copy-key { min-width: var(--component-target); width: var(--component-target); padding: 0; }
+  .copy-key span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (prefers-reduced-motion: reduce) { .copy-key, .copy-key path { transition: none; } }
+.cmd-word { white-space: nowrap; }

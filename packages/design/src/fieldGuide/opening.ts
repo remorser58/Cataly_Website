@@ -61,6 +61,10 @@ const OpeningProgress = () => class extends HTMLElement {
   private release?: () => void;
   private paintAt?: (value: number) => void;
   set progress(value: number) { this.paintAt?.(value); }
+  /** Give the choreography up: its parts lie as the markup has them, all in reach. */
+  lieStill() { this.release?.(); }
+  /** Take it up again after `lieStill`. */
+  takeStage() { this.connectedCallback(); }
 
   connectedCallback() {
     const screen = this.querySelector<HTMLElement>('.screen')!;

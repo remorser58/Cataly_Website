@@ -1,0 +1,123 @@
+/* The guide (guide.js): the board in miniature and the jewel on its thread.
+   On wide screens it stands in the margin left of the column, on the scene's
+   own ground or the dark foot of a picture; on phones it lies in the foot of
+   the sheet, where nothing is ever set. */
+
+.cv-guide {
+  /* Its place is measured from the top, as everything on a sheet is: a phone's
+     toolbar that comes or goes then never moves the one against the other. */
+  --foot: var(--space-foot);
+  position: fixed; z-index: 40; left: calc(var(--space-edge) / 2); top: calc(100lvh - var(--sheet-hidden, 0px) - var(--foot));
+  translate: -50% -100%; display: grid; justify-items: center;
+  color: var(--color-light); --guide-mark: var(--color-ruby);
+  transition: opacity var(--motion-duration-medium) var(--motion-easing-productive-standard), color var(--motion-duration-medium) var(--motion-easing-productive-standard), visibility 0s;
+}
+.cv-guide[data-away] { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, var(--motion-duration-medium); }
+/* The first visit's loader has the screen to itself. */
+html:not([data-intro="skip"]) .fg-page:has([data-cataly-intro]) .cv-guide { opacity: 0; visibility: hidden; }
+.cv-guide :focus-visible { outline: var(--component-focus-width) solid currentColor; outline-offset: calc(-1 * var(--component-focus-width)); border-radius: var(--radius-control); }
+
+.cv-crescent { display: grid; place-items: center; min-width: var(--component-target); min-height: var(--component-target); color: inherit; }
+.cv-crescent svg { display: block; width: var(--component-guide-map); max-height: var(--component-guide-map); overflow: visible; }
+.cv-crescent g rect { fill: currentColor; fill-opacity: .34; transition: fill-opacity var(--motion-duration-long) var(--motion-easing-productive-standard); }
+.cv-crescent g rect[data-read] { fill-opacity: 1; }
+.cv-view { fill: var(--guide-mark); transform-origin: 0 0; }
+
+.cv-jewel {
+  display: grid; justify-items: center; width: var(--component-target); margin-top: calc(-1 * var(--space-sm)); padding: 0 0 var(--space-xs);
+  border: 0; background: none; color: inherit; cursor: pointer;
+}
+.cv-jewel svg { display: block; height: var(--component-guide-jewel); overflow: visible; transform-origin: 50% 0; transition: scale var(--component-settle-time) var(--component-settle-curve); }
+/* On the first screen nothing else says that the page goes on: there the
+   jewel hangs lower and larger, and draws up once the reader has moved. */
+.fg-page:is([data-at="opening"], :not([data-at])) .cv-jewel svg { scale: 1.7; }
+.cv-thread { fill: none; stroke: currentColor; stroke-width: var(--component-line); stroke-opacity: .7; transform-origin: 0 0; }
+.cv-gem path { fill: var(--guide-mark); }
+.cv-gem path:last-child { fill: color-mix(in srgb, var(--guide-mark) 72%, var(--color-shade)); }
+/* The jewel answers by dropping on its thread. */
+.cv-gem, .cv-thread { transition: transform var(--motion-duration-medium) var(--motion-easing-expressive-entrance); }
+@media (hover: hover) {
+  .cv-jewel:hover .cv-gem { transform: translateY(calc(var(--component-guide-tug) / 2)); }
+  .cv-jewel:hover .cv-thread { transform: scaleY(1.25); }
+}
+.cv-jewel:active .cv-gem { transform: translateY(var(--component-guide-tug)); }
+.cv-jewel:active .cv-thread { transform: scaleY(1.45); }
+/* A tug: something hangs on this thread, further down. Twice, then still. */
+.cv-guide[data-tug] .cv-gem { animation: cv-tug var(--motion-duration-signature) var(--motion-easing-expressive-standard) 2; }
+.cv-guide[data-tug] .cv-thread { animation: cv-tug-thread var(--motion-duration-signature) var(--motion-easing-expressive-standard) 2; }
+@keyframes cv-tug {
+  0%, 62%, 100% { transform: none; }
+  24% { transform: translateY(var(--component-guide-tug)); }
+  42% { transform: translateY(calc(var(--component-guide-tug) / -5)); }
+}
+@keyframes cv-tug-thread {
+  0%, 62%, 100% { transform: none; }
+  24% { transform: scaleY(1.45); }
+  42% { transform: scaleY(.91); }
+}
+
+/* On light grounds the guide reads in ink. The rose sheet's picture lies on
+   the guide's side on wide screens, so there it keeps to light. */
+.fg-page:is([data-ground="paper"], [data-ground="rose"]) .cv-guide { color: var(--color-paper-ink); --guide-mark: var(--color-ruby-deep); }
+@media (min-width: 901px) and (min-height: 641px) {
+  .fg-page[data-ground="rose"] .cv-guide { color: var(--color-light); --guide-mark: var(--color-ruby); }
+}
+@media (max-width: 559px), (max-width: 900px) and (min-height: 501px) {
+  .cv-guide {
+    --foot: var(--space-xs); left: auto; right: var(--space-md); translate: 0 -100%;
+    grid-auto-flow: column; align-items: center;
+  }
+  .cv-jewel { margin: 0; padding: 0; min-height: var(--component-target); }
+  .cv-jewel svg { transform-origin: 50% 100%; }
+}
+/* On its side a phone has the guide in the margin like a wide screen, clear of the notch. */
+@media (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .cv-guide { --foot: var(--space-md); left: calc((var(--space-edge) + env(safe-area-inset-left, 0px)) / 2); }
+  .fg-page:is([data-at="opening"], :not([data-at])) .cv-jewel svg { scale: 1.25; }
+}
+/* A phone's first screen: the jewel hangs from the wordmark, off the ball of
+   its y, which lies 2.494 times the type's size (31vw, opening.css) along the
+   line and .12 below its box. The map waits until there is something on it. */
+@media (max-width: 559px), (max-width: 700px) and (min-height: 501px) {
+  .fg-page { --jewel: 1.2; }
+  .cv-jewel svg { transform-origin: 50% 0; }
+  .cv-crescent { transition: opacity var(--motion-duration-long) var(--motion-easing-productive-standard), visibility 0s; }
+  .cv-jewel { transition: translate var(--component-settle-time) var(--component-settle-curve); }
+  .fg-page:is([data-at="opening"], :not([data-at])) .cv-crescent { opacity: 0; visibility: hidden; }
+  .fg-page:is([data-at="opening"], :not([data-at])) .cv-jewel {
+    translate: calc(var(--space-edge) - 22.7vw + var(--space-md) + var(--component-target) / 2) calc(var(--component-guide-jewel) + var(--space-xs) - var(--word-foot, 9svh) + 3.74vw);
+  }
+  .fg-page:is([data-at="opening"], :not([data-at])) .cv-jewel svg { scale: var(--jewel); }
+}
+@media (max-width: 559px) and (max-height: 760px), (max-width: 700px) and (min-height: 501px) and (max-height: 760px) { .fg-page { --jewel: .88; } }
+@media (max-width: 559px) and (max-height: 600px), (max-width: 700px) and (min-height: 501px) and (max-height: 600px) { .fg-page { --jewel: .8; } }
+
+/* ------------------------------------------------------------ atlas */
+/* The sheets of the closing overview as links: each lies over its sheet,
+   which rises to meet the pointer or the focus. */
+.cv-atlas { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.cv-atlas a { position: absolute; pointer-events: auto; border-radius: var(--radius-slip); }
+.cv-atlas[inert] a { pointer-events: none; }
+.cv-atlas a:focus-visible { outline: var(--component-focus-width) solid var(--color-ruby-deep); outline-offset: var(--component-focus-offset); }
+.cv-spread { transition: translate var(--component-settle-time) var(--component-settle-curve), scale var(--component-settle-time) var(--component-settle-curve); }
+.cv-spread[data-raised] { translate: -2.5% -4.5%; scale: 1.05; z-index: 1; }
+.cv-spread[data-raised]::before { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* The first time the board lies whole, its sheets rise one after another in
+   reading order: the letter once more, and each of them can be picked up. */
+.cv-stage[data-tour] .cv-spread { animation: cv-tour var(--component-settle-time) var(--motion-easing-expressive-standard) calc(var(--sheet) * var(--motion-duration-instant)); }
+@keyframes cv-tour {
+  40% { translate: -1.5% -5%; scale: 1.03; }
+}
+
+/* ------------------------------------------------------------ jump */
+/* A cut to another stop (board.js): the sheet goes from its place on the
+   board to the whole screen, or back; the bar and the guide stay above it. */
+html[data-jump] .cv-bar { view-transition-name: cv-bar; }
+html[data-jump] .cv-guide { view-transition-name: cv-guide; }
+::view-transition-group(cv-sheet) { animation-duration: var(--component-jump-time); animation-timing-function: var(--motion-easing-expressive-entrance); }
+:is(html)::view-transition-old(cv-sheet), :is(html)::view-transition-new(cv-sheet) { width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-guide, .cv-crescent, .cv-jewel, .cv-gem, .cv-thread, .cv-jewel svg, .cv-crescent g rect, .cv-spread { transition: none; }
+  .cv-guide[data-tug] :is(.cv-gem, .cv-thread), .cv-stage[data-tour] .cv-spread { animation: none; }
+}

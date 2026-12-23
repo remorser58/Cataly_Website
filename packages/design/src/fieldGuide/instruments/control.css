@@ -1,35 +1,102 @@
-/* The decision, supporting facts and outcome read in that order. */
-.cr-demo { display: grid; gap: var(--space-md); width: min(100%, var(--component-measure)); padding: var(--space-lg); }
+/* The request, its facts, the decision and what came of it, read in that order. */
+.cr-demo { --check: 0; display: grid; gap: var(--space-lg); width: min(100%, var(--component-measure)); padding: var(--space-lg); }
 .cr-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
-.cr-header h3, .example-log strong { font: var(--type-lead-weight) var(--type-lead-size)/var(--type-lead-height) var(--type-lead-family); letter-spacing: var(--type-lead-tracking); }
-.cr-header h3 { margin-top: var(--space-xs); }
-.cr-seal { display: grid; justify-items: center; flex-shrink: 0; }
-.cr-mesh { width: var(--space-vast); height: var(--space-huge); touch-action: none; cursor: grab; }
-.cr-mesh:active { cursor: grabbing; }
-.cr-turn, .cr-open { display: inline-flex; align-items: center; justify-content: center; min-height: var(--component-target); padding-inline: var(--space-sm); border: none; background: none; color: var(--scene-fg); text-decoration: underline; text-underline-offset: var(--space-xs); font: var(--type-caption-weight) var(--type-caption-size)/var(--type-caption-height) var(--type-caption-family); }
-.cr-evidence { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-ms); margin: 0; }
-.cr-evidence dt { font-size: var(--type-caption-size); color: var(--scene-muted); }
-.cr-evidence dd { margin: 0; font-size: var(--type-small-size); }
-.cr-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.cr-controls button { padding-inline: var(--space-md); }
-.cr-controls [data-choice=reset] { margin-left: auto; }
-.cr-outcome { display: flex; align-items: start; justify-content: space-between; gap: var(--space-sm); padding-top: var(--space-ms); border-top: var(--component-line) solid var(--scene-line); }
-.cr-result { display: grid; gap: var(--space-xs); color: var(--scene-muted); font-size: var(--type-small-size); line-height: var(--type-small-height); }
+.cr-header h3 { margin-top: var(--space-xs); font: var(--type-lead-weight) var(--type-lead-size) / var(--type-lead-height) var(--type-lead-family); letter-spacing: var(--type-lead-tracking); }
+.cr-facts { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-ms); margin: 0; }
+.cr-facts dt { font-size: var(--type-caption-size); color: var(--scene-muted); }
+.cr-facts dd { margin: 0; font-size: var(--type-small-size); }
+.cr-choices { display: flex; gap: var(--space-sm); }
+.cr-choices button[aria-pressed="true"] { background: var(--scene-accent); color: var(--scene-on-accent); box-shadow: none; }
+/* The line over the outcome is the check itself: it fills while the check runs. */
+.cr-result { position: relative; display: grid; gap: var(--space-xs); padding-top: var(--space-md); color: var(--scene-muted); font-size: var(--type-small-size); line-height: var(--type-small-height); }
+.cr-result::before, .cr-result::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--component-line); background: var(--scene-line); }
+.cr-result::after { height: var(--component-focus-width); background: var(--scene-fg); transform: scaleX(0); transform-origin: 0 0; }
+.cr-demo:is([data-state="running"], [data-state="failed"]) .cr-result::after { transform: scaleX(var(--check)); }
+.cr-demo[data-state="failed"] .cr-result::after { background: var(--scene-warn); }
 .cr-result strong { color: var(--scene-fg); font-weight: var(--type-subhead-weight); }
-.cr-demo[data-state=failed] .cr-result strong { color: var(--scene-warn); }
-.cr-open { flex-shrink: 0; padding: 0; }
-.example-log { display: grid; gap: var(--space-md); padding: var(--space-lg); border-left: var(--component-focus-width) solid var(--scene-accent); background: var(--scene-surface); }
-.example-log button { justify-self: start; }
-.example-log[hidden], #ops[data-decision]:not([data-watch-tape]) .op-panel { display: none; }
-@media (max-width: 900px), (max-height: 800px) {
-  .cr-demo { padding: var(--space-md); gap: var(--space-ms); }
-  .cr-mesh { height: var(--component-target); }
+.cr-demo[data-state="failed"] .cr-result strong { color: var(--scene-warn); }
+
+/* ------------------------------------------------------------ the hand */
+/* Nothing passes until a hand is laid on her raised palm, or on the ruby on
+   the card, and stays: the ring round it fills for as long. */
+.cr-hold {
+  position: relative; border-radius: 50%; cursor: pointer; touch-action: pan-y;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-log-cut]::view-transition-group(root) { animation-duration: var(--motion-duration-long); }
-  html[data-log-cut]::view-transition-old(root), html[data-log-cut]::view-transition-new(root) { mix-blend-mode: normal; }
-  html[data-log-cut=failed]::view-transition-new(root) { animation: cr-fracture var(--motion-duration-long) var(--motion-easing-expressive-entrance) both; }
-  html[data-log-cut=held]::view-transition-new(root) { animation: cr-shutter var(--motion-duration-long) var(--motion-easing-expressive-entrance) both; }
-  @keyframes cr-fracture { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 160% 0, 100% 100%, 0 100%); } }
-  @keyframes cr-shutter { from { clip-path: inset(48% 0 52%); } to { clip-path: inset(0); } }
+.cr-ring { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; transition: scale var(--component-settle-time) var(--component-settle-curve), opacity var(--motion-duration-medium); }
+.cr-ring circle { fill: none; stroke-width: 1.4; }
+.ring-rim { stroke: color-mix(in srgb, var(--color-light) 78%, transparent); }
+.ring-answer { stroke: var(--color-ruby); opacity: 0; transform-origin: 50% 50%; }
+.cr-ring .ring-fill { stroke: var(--color-ruby); stroke-width: 3.4; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--motion-duration-long) var(--motion-easing-productive-standard); }
+.ring-jewel { fill: var(--color-ruby); stroke: var(--color-light); stroke-width: 1; stroke-linejoin: round; transform-origin: 50px 50px; transition: transform var(--motion-duration-long) var(--motion-easing-productive-standard); }
+@media (hover: hover) { .cr-hold:hover .cr-ring { scale: 1.05; } }
+.cr-hold[data-held] .cr-ring { scale: .94; }
+.cr-hold[data-held] .ring-fill { stroke-dashoffset: 0; transition: stroke-dashoffset calc(var(--component-hold-time) * 1ms) linear; }
+.cr-hold[data-held] .ring-jewel { transform: rotate(360deg); transition: transform calc(var(--component-hold-time) * 1ms) linear; }
+.cr-hold:is([data-state="running"], [data-state="failed"]) .ring-fill { stroke-dashoffset: 0; transition: none; }
+.cr-hold:is([data-state="running"], [data-state="failed"]) .ring-jewel { transition: none; }
+.cr-hold[data-state="running"] .ring-answer { animation: ring-answer var(--motion-duration-signature) var(--motion-easing-expressive-entrance); }
+.cr-hold[data-state="held"] .ring-rim { stroke-dasharray: 3 5; }
+.cr-hold[data-asks][data-state="ready"]:not([data-held]) .ring-answer { animation: ring-answer var(--motion-duration-signature) var(--motion-easing-expressive-entrance) 2; }
+@keyframes ring-answer { from { opacity: .9; transform: none; } to { opacity: 0; transform: scale(1.42); } }
+
+.cr-palm { left: 34.2%; top: 61.9%; width: max(var(--component-palm-size), var(--component-target)); aspect-ratio: 1; }
+.fg-pic > .cr-palm { position: absolute; }
+/* The stone hangs over the card's own edge, as things on the board do. While
+   the palm stands in the picture its ring is the one that asks; the ruby shows
+   its own under the hand. */
+.cr-stone { flex: none; width: var(--space-vast); height: var(--space-vast); margin-block: calc(-1 * var(--space-md)); }
+.cr-gem { display: block; width: 100%; height: 100%; overflow: visible; }
+.cr-stone .cr-ring { opacity: 0; visibility: hidden; }
+.cr-stone[data-held] .cr-ring { opacity: 1; visibility: visible; }
+
+@media (max-width: 900px), (max-height: 800px) {
+  .cr-demo { padding: var(--space-md); gap: var(--space-md); }
+  .cr-stone { width: var(--space-huge); height: var(--space-huge); margin-block: 0; }
+}
+@media (max-width: 900px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .cr-ring circle { stroke-width: 3; }
+  .cr-ring .ring-fill { stroke-width: 7; }
+  .ring-jewel { stroke-width: 2; }
+}
+@media (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  #control { --art-under: var(--space-xl); }
+  .cr-demo { gap: var(--space-ms); }
+  .cr-result { padding-top: var(--space-ms); }
+}
+@media (min-width: 560px) and (max-height: 360px) {
+  /* The title starts no higher than the foot of the ring on her palm. */
+  #control { --art-under: min(var(--space-md), var(--art-band) * .381 - var(--component-target) / 2); }
+  .cr-demo { padding-block: var(--space-ms); gap: var(--space-sm); }
+  .cr-stone { width: 3.25rem; height: 3.25rem; }
+}
+/* Short phones: the title stands lower, clear of the palm. */
+@media (max-width: 559px) and (max-height: 760px), (max-width: 900px) and (min-height: 501px) and (max-height: 760px) {
+  #control { --art-under: var(--component-target); }
+  #control .fg-column { row-gap: var(--space-md); }
+  #control .fg-state { row-gap: var(--space-lg); }
+  .cr-demo { gap: var(--space-ms); }
+  .cr-result { padding-top: var(--space-ms); }
+}
+/* The shortest have no room for the palm between the bar and the title: there
+   the ruby on the card asks for the hand. */
+@media (max-width: 559px) and (max-height: 600px), (max-width: 900px) and (min-height: 501px) and (max-height: 600px) {
+  #control { --art-under: var(--space-huge); }
+  #control .fg-state { row-gap: var(--space-md); }
+  .cr-demo { padding-block: var(--space-ms); }
+}
+@media (max-width: 559px) and (max-height: 600px), (max-width: 900px) and (min-height: 501px) and (max-height: 600px) {
+  #control .cr-palm { display: none; }
+  .cr-header { gap: var(--space-sm); }
+  .cr-stone { width: 3.25rem; height: 3.25rem; }
+  .cr-gem { scale: .78; }
+  .cr-stone .cr-ring { opacity: 1; visibility: visible; }
+}
+/* Without motion the ring still tells how long: in four steps, nothing turning. */
+@media (prefers-reduced-motion: reduce) {
+  .cr-ring, .cr-ring .ring-fill { transition: none; }
+  .cr-hold[data-held] .ring-fill { transition: stroke-dashoffset calc(var(--component-hold-time) * 1ms) steps(4); }
+  .cr-hold[data-held] .cr-ring { scale: none; }
+  .cr-hold[data-held] .ring-jewel { transform: none; }
+  .cr-ring .ring-answer { animation: none !important; }
 }

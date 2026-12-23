@@ -4,11 +4,10 @@
 
 /* No visible page scrollbar (owner, 2026-12-01); scrolling itself is untouched.
    The page's own ground is what a phone shows past the ends of the scroll
-   (the bounce) and tints its toolbars with: the opening's ground at the top,
-   the paper at the closing overview. A phone held sideways keeps its type
-   size (no automatic text inflation). */
+   (the bounce) and tints its toolbars with: the colour of the sheet on screen
+   (board.js). A phone held sideways keeps its type size (no automatic text
+   inflation). */
 html:has(.fg-page) { scrollbar-width: none; background: var(--color-ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html:has(.fg-page[data-ground="paper"]) { background: var(--color-paper); }
 html:has(.fg-page)::-webkit-scrollbar { display: none; }
 html:has(.fg-page) body { margin: 0; }
 
@@ -25,13 +24,18 @@ html:has(.fg-page) body { margin: 0; }
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 .cv-track { position: relative; width: 1px; pointer-events: none; }
+/* The part of the screen a sheet has for what is read, for fieldGuide.js to ask. */
+.cv-screen { position: fixed; inset: 0 0 auto; height: calc(100lvh - var(--sheet-hidden)); visibility: hidden; pointer-events: none; }
 /* overflow: clip, not hidden: a hidden box can still be scrolled by focus
    moving into another sheet, which would shift the whole board. */
 .cv-stage {
   position: fixed; top: 0; left: 0; right: 0; height: 100lvh; overflow: hidden; overflow: clip;
   perspective: var(--component-board-perspective); perspective-origin: 50% 50%;
-  background: var(--color-paper);
+  background: var(--color-ink);
 }
+/* The board's paper lies on the stage and is not its own colour: that one
+   Safari paints under a toolbar that has folded away, once for the visit. */
+.cv-stage::before { content: ""; position: absolute; inset: 0; background: var(--color-paper); }
 /* --board-night (board.js): 1 between chapters, falling to 0 on the way out
    to the closing overview. Night until the board mounts, like the sheets it
    shows between. board.js sets it on the two elements that read it, the
@@ -91,12 +95,10 @@ html[data-landing="deep"] .cv-stage:not([data-board]) .cv-world { visibility: hi
 .cv-spread[data-window] { border-radius: calc(var(--radius-sheet) / 3); }
 .cv-spread[data-window] > :is(.fg-screen, .screen) { overflow: hidden; overflow: clip; }
 .cv-spread[data-far] { visibility: hidden; }
-.cv-spread[data-thumb] :is(.fg-states, .fg-ticks) { visibility: hidden; }
+.cv-spread[data-thumb] :is(.fg-states, .fg-ticks, .fg-scene) { visibility: hidden; }
 /* Layers the camera moves or fades keep one raster: moving, scaling and
    fading them is compositor work, never a repaint per frame. */
-/* Whole-scene sheets keep their states unpromoted: a transform there would
-   become the containing block of the art that has to cover the sheet. */
-.cv-spread, .cv-spread > :is(.fg-screen, .screen), .cv-spread :is(.fg-head, .fg-bg), .cv-spread:not([data-whole]) .fg-states, .fg-opening :is(.lane, .request, .portrait, .intro) { will-change: transform; }
+.cv-spread, .cv-spread > :is(.fg-screen, .screen), .cv-spread :is(.fg-head, .fg-bg, .fg-states, .fg-scene), .fg-opening :is(.lane, .request, .portrait, .intro) { will-change: transform; }
 /* No text here: a layer of its own would cost words their sharpest edges. */
 .cv-spread .fg-ticks, .cv-veil { will-change: opacity; }
 /* The shadow only shows while the board moves under the sheets; it fades by
@@ -123,19 +125,19 @@ html[data-landing="deep"] .cv-stage:not([data-board]) .cv-world { visibility: hi
 /* Over art the bar keeps its own dark ground, fading down into the sheet. */
 .cv-bar::before {
   content: ""; position: absolute; inset: 0 0 -60% 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 72%, transparent), transparent);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 86%, transparent), transparent);
   transition: opacity var(--motion-duration-medium) var(--motion-easing-productive-standard);
 }
 .fg-page:is([data-ground="paper"], [data-ground="rose"]) .cv-bar::before { opacity: 0; }
 /* The rose sheet has its art on the brand's side: the brand reads in light
    on the picture, the links in ink on the rose ground. */
-@media (min-width: 901px) {
+@media (min-width: 901px) and (min-height: 641px) {
   .fg-page[data-ground="rose"] .cv-brand { color: var(--color-light); }
 }
 /* Taller phones keep every chapter's art below the bar (sheet.css): the bar
    sits on the sheet's own ground and needs no ground of its own. The
    opening keeps it (its portrait runs under the bar on tablets). */
-@media (max-width: 900px) and (min-height: 761px) {
+@media (max-width: 900px) and (min-height: 761px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
   .fg-page[data-at]:not([data-at="opening"]) .cv-bar::before { opacity: 0; }
 }
 .cv-bar a { pointer-events: auto; color: inherit; text-decoration: none; }
@@ -154,6 +156,9 @@ html[data-landing="deep"] .cv-stage:not([data-board]) .cv-world { visibility: hi
 @media (hover: hover) { .cv-bar nav a:hover { text-decoration: underline; text-underline-offset: .35em; } }
 .cv-bar nav a:active { text-decoration: underline; text-underline-offset: .35em; }
 .cv-bar a:focus-visible { outline: var(--component-focus-width) solid currentColor; outline-offset: var(--component-focus-offset); }
+/* A jump takes the reading position to the stop's heading (board.js), which is
+   nothing to press: it needs no ring, and Safari would draw one after a tap. */
+.fg-page :is(h1, h2)[tabindex="-1"] { outline: none; }
 
 /* ------------------------------------------------------------ closing */
 /* The last stop: the whole board in view and, on the paper beside it, one
@@ -175,26 +180,41 @@ html[data-landing="deep"] .cv-stage:not([data-board]) .cv-world { visibility: hi
   border-radius: var(--radius-control); background: var(--color-paper-ink); color: var(--color-paper);
 }
 .fg-closing-command code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--type-code-family); font-size: var(--type-code-size); font-weight: var(--type-code-weight); }
-.fg-closing-command button {
-  min-height: var(--component-target); padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-control);
-  background: var(--color-paper); color: var(--color-paper-ink); cursor: pointer;
-  font: var(--type-small-weight) var(--type-small-size) / 1 var(--type-small-family);
-}
-/* A pointer hovers; a finger presses. On touch a hover would stay on the
-   button after the tap, so the same answer shows only while it is pressed. */
-@media (hover: hover) { .fg-closing-command button:hover { background: var(--color-ruby); color: var(--color-ink); } }
-.fg-closing-command button:active { background: var(--color-ruby); color: var(--color-ink); }
+.fg-closing-command .copy-key { --key-ground: var(--color-paper); --key-ink: var(--color-paper-ink); }
 .fg-closing .fg-links { margin-top: var(--space-lg); }
 .fg-closing .fg-links a { color: var(--color-paper-ink); text-decoration-color: color-mix(in srgb, var(--color-paper-ink) 35%, transparent); }
 .fg-closing .fg-closing-legal { margin-top: var(--space-xxl); font-size: var(--type-caption-size); line-height: var(--type-caption-height); }
 .fg-closing :focus-visible { outline: var(--component-focus-width) solid var(--color-ruby-deep); outline-offset: var(--component-focus-offset); }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
   .fg-closing { top: auto; bottom: calc(var(--space-foot) + var(--sheet-hidden, 0px)); translate: none; right: var(--space-edge); width: auto; }
   .fg-closing h2 { font-size: var(--type-lead-size); line-height: var(--type-lead-height); }
   .fg-closing .fg-closing-lede { margin-top: var(--space-sm); }
   .fg-closing-command { margin-top: var(--space-lg); }
   .fg-closing .fg-closing-legal { margin-top: var(--space-md); }
+}
+/* Short phones: the board above is the way back into every sheet, so the
+   invitation leaves it room for sheets a thumb can meet. */
+@media (max-width: 900px) and (max-height: 760px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .fg-closing .fg-closing-lede { font-size: var(--type-small-size); line-height: var(--type-small-height); }
+  .fg-closing-command { margin-top: var(--space-ms); }
+  .fg-closing .fg-links { margin-top: var(--space-sm); column-gap: var(--space-md); }
+  .fg-closing .fg-closing-legal { margin-top: var(--space-xs); }
+}
+/* On the shortest the foot of the screen goes to the board too: the guide is
+   away here, so nothing else stands in it. */
+@media (max-width: 900px) and (max-height: 600px) { .fg-closing { bottom: calc(var(--space-md) + var(--sheet-hidden, 0px)); } }
+@media (max-width: 340px) { .fg-closing .fg-links { column-gap: var(--space-sm); } }
+/* On its side a phone has the board beside the invitation, like a wide screen. */
+@media (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .fg-closing { top: calc((100svh + var(--component-bar)) / 2); bottom: auto; right: auto; width: max(44vw, 19rem); translate: 0 -50%; }
+}
+/* And with its browser's tabs shown: the same words on fewer lines. */
+@media (min-width: 560px) and (max-height: 300px) {
+  .fg-closing { width: min(49vw, 30rem); }
+  .fg-closing .fg-closing-lede { margin-top: var(--space-xs); font-size: var(--type-caption-size); line-height: var(--type-caption-height); }
+  .fg-closing-command { margin-top: var(--space-sm); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-ms); gap: var(--space-sm); }
+  .fg-closing :is(.fg-links, .fg-closing-legal) { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cv-spread::before, .cv-bar, .cv-bar::before { transition: none; }

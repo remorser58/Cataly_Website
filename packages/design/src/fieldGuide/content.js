@@ -7,7 +7,7 @@ import * as setup from "./instruments/setup.js";
 import * as signal from "./instruments/signal.js";
 import * as objects from "./instruments/objects.js";
 import * as operations from "./instruments/operations.js";
-import { controlArt } from "./instruments/control.js";
+import * as control from "./instruments/control.js";
 
 // The documentation pages the sheets point to for the full answer.
 export const docs = {
@@ -18,9 +18,9 @@ export const docs = {
 };
 
 /**
- * @typedef {{ h: string, p: string, art: string }} Beat
+ * @typedef {{ h: string, p: string, art: string, beats?: number }} Beat `beats`: how many beats of scroll its story takes (one if left out)
  * @typedef {{ id: string, title: string, art: import("./art.js").Art, theme: string, col: "left" | "right",
- *   whole?: boolean, states: Beat[] }} Chapter
+ *   scene?: string, states: Beat[] }} Chapter `scene`: what is worked on in the picture itself (sheet.css, .fg-scene)
  */
 
 /** @type {Chapter[]} */
@@ -30,7 +30,7 @@ export const chapters = [
     states: [
       {
         h: "Install Cataly",
-        p: "On Windows 11 x64, download Windows Setup and choose Install, then Connect Discord. If you install from the command line, run cataly setup.",
+        p: "Installing alone starts nothing. Setup shows you a summary first and changes nothing until you say yes.",
         art: setup.art.install,
       },
       {
@@ -45,13 +45,9 @@ export const chapters = [
     states: [
       {
         h: "A goal, in your own words",
-        p: "Say what you want and what must stay intact. This is an example brief; nothing is sent.",
+        p: signal.says("Say what you want, what must stay intact, and how the fix should be proven."),
         art: signal.art.example,
-      },
-      {
-        h: "Three things in one sentence",
-        p: "The flaky test is the symptom. The request also says what must not change and how the fix should be proven.",
-        art: signal.art.principles,
+        beats: 2,
       },
     ],
   },
@@ -60,13 +56,13 @@ export const chapters = [
     states: [
       {
         h: "A request arrives",
-        p: "Write in your home room, #cataly after setup, on Discord, Telegram or Slack. The hub on your machine passes it to the lead: one long-running OMP session.",
+        p: "Write in your home room, #cataly after setup. The hub passes it on, and the lead takes it from there.",
         art: signal.art.channels,
       },
     ],
   },
   {
-    id: "lanes", title: "Give a task its own lane.", art: scenes.lanes, theme: "dusk", col: "left", whole: true,
+    id: "lanes", title: "Give a task its own lane.", art: scenes.lanes, theme: "dusk", col: "left", scene: objects.scene.lanes,
     states: [
       {
         h: "A lane is a session with a job",
@@ -76,7 +72,7 @@ export const chapters = [
     ],
   },
   {
-    id: "proof", title: "Done is checked, not claimed.", art: scenes.evidence, theme: "rose", col: "right", whole: true,
+    id: "proof", title: "Done is checked, not claimed.", art: scenes.evidence, theme: "rose", col: "right", scene: objects.scene.proof,
     states: [
       {
         h: "A lane saying it is done is not proof",
@@ -86,27 +82,27 @@ export const chapters = [
     ],
   },
   {
-    id: "control", title: "You stay in control.", art: scenes.approval, theme: "ink", col: "left",
+    id: "control", title: "You stay in control.", art: scenes.approval, theme: "ink", col: "left", scene: control.scene,
     states: [
       {
         h: "Permission is not proof",
         p: "Cataly asks in your room before it deploys, merges, publishes, deletes or spends. Approving lets it try; the release still has to pass its checks.",
-        art: controlArt,
+        art: control.art,
       },
     ],
   },
   {
-    id: "ops", title: "One quiet room for status.", art: scenes.ops, theme: "wine", col: "right",
+    id: "ops", title: "One quiet room for status.", art: scenes.ops, theme: "wine", col: "right", scene: operations.scene.ops,
     states: [
       {
         h: "Only post what changed",
-        p: "Watch jobs stay quiet until something matters, then post it in #cataly-ops. Play this example watch, or jump to any time on the tape.",
-        art: `<div class="example-log" data-control-log hidden></div>${operations.art.ops}`,
+        p: "Watch jobs stay quiet until something matters, then post it in #cataly-ops.",
+        art: operations.art.ops,
       },
     ],
   },
   {
-    id: "workers", title: "More machines, one hub.", art: scenes.environment, theme: "dusk", col: "left",
+    id: "workers", title: "More machines, one hub.", art: scenes.environment, theme: "dusk", col: "left", scene: operations.scene.workers,
     states: [
       {
         h: "Other machines become workers",
@@ -132,7 +128,7 @@ export const verdicts = [
   { claim: "API untouched. Ready for review.", run: "bun test --rerun-each 20", result: "240 of 240 passed", call: "Checked.", held: true, evidence: "git diff main --stat -- src/api/  (empty)" },
   { claim: "PR #18 is merged.", run: "gh pr view 18 --json state,reviewDecision", result: "It is still open", call: "Not done.", held: false, evidence: "state: OPEN  reviewDecision: REVIEW_REQUIRED" },
   { claim: "Approved. Merging now.", run: "gh pr view 18 --json reviews", result: "Nobody has approved it", call: "Not yet.", held: false, evidence: "reviews: []" },
-  { claim: "Merged.", run: "gh pr view 18 --json state,mergedAt", result: "Merged after your approval", call: "Checked.", held: true, evidence: "state: MERGED  mergedAt: 2026-12-02T14:02:11Z" },
+  { claim: "Merged.", run: "gh pr view 18 --json state,mergedAt", result: "Merged after your approval", call: "Checked.", held: true, evidence: "state: MERGED  mergedAt: 2026-12-02T14:07:11Z" },
   { claim: "Deployed and healthy.", run: "curl -fsS staging.example.com/health", result: "200 from 3 of 3 workers", call: "Done.", held: true, evidence: "HTTP/2 200  worker-1 worker-2 worker-3" },
 ];
 

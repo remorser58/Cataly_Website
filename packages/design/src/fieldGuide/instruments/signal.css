@@ -1,49 +1,107 @@
 .cti { width: 100%; min-width: 0; overflow-wrap: anywhere; }
-.cti .scene-link { display: inline-flex; align-items: center; min-height: var(--component-target); color: inherit; font-size: var(--type-small-size); text-underline-offset: var(--space-xs); }
-.cti-brief { display: grid; gap: var(--space-md); padding: var(--space-lg); }
-.cti-brief .fg-label { color: var(--color-paper-ink); }
-.cti-heading input { display: block; width: 100%; min-height: var(--component-target); margin-top: var(--space-xs); padding: var(--space-sm) 0; color: var(--color-paper-ink); background: transparent; border: 0; border-bottom: var(--component-line) solid currentColor; border-radius: 0; font: var(--type-code-weight) var(--type-code-size) / var(--type-code-height) var(--type-code-family); }
+
+/* ------------------------------------------------------------ the brief */
+/* One sheet of paper with the three things a brief says. The line being read
+   is underlined in ruby, and what it is for stands in the caption below. */
+.cti-brief {
+  --stamp: 0; --seal: var(--component-seal-size); position: relative; display: grid; gap: var(--space-md); padding: var(--space-lg) var(--space-lg) var(--space-md);
+}
+.cti-line { position: relative; padding-bottom: var(--space-sm); border-bottom: var(--component-line) solid var(--color-paper-mark); }
+.cti-line::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--component-line)); height: var(--component-focus-width);
+  background: var(--color-ruby-deep); transform: scaleX(0); transform-origin: 0 0;
+  transition: transform var(--motion-duration-long) var(--motion-easing-expressive-entrance);
+}
+.cti-line[data-on]::after { transform: none; }
+.cti-line .fg-label { color: var(--color-paper-quiet); transition: color var(--motion-duration-medium); }
+.cti-line[data-on] .fg-label { color: var(--color-ruby-deep); }
+.cti-line p { margin-top: var(--space-xs); }
+.cti-line textarea {
+  display: block; width: 100%; min-height: var(--component-target); margin-block: calc(-1 * var(--space-xs)); field-sizing: content; resize: none; overflow: hidden;
+  padding: calc((var(--component-target) - var(--type-code-size) * var(--type-code-height)) / 2) 0;
+  color: var(--color-paper-ink); caret-color: var(--color-ruby-deep); background: transparent; border: 0; border-radius: 0;
+  font: var(--type-code-weight) var(--type-code-size) / var(--type-code-height) var(--type-code-family);
+}
+/* Beside the words nothing below the paper leaves the seal room: it counts as the brief's own height. */
+@media (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) { .fg-art form.cti-brief { margin-bottom: calc(var(--seal) * .42); } }
+@container (max-width: 260px) { .cti-stations .fg-key { padding-inline: var(--space-ms); } }
+@container (max-width: 352px) { .cti-line textarea { font-size: var(--type-small-size); } }
+.fg-art [data-instrument] .cti-line textarea:focus-visible { outline: none; }
+.cti-line:focus-within::after { height: calc(var(--component-focus-width) * 1.5); }
 /* iOS zooms the whole page into a focused field whose type is smaller than
    the body size, and leaves it zoomed. There the field is set at the body
    size and shown at the code size (--fit: code size over body size), in the
    same box, so it looks the same and the page stays put. */
 @supports (-webkit-touch-callout: none) {
-  .cti-heading input {
+  .cti-line textarea {
     --fit: .9375;
     font-size: var(--type-body-size); transform: scale(var(--fit)); transform-origin: 0 0;
-    width: calc(100% / var(--fit)); min-height: calc(var(--component-target) / var(--fit)); padding-block: calc(var(--space-sm) / var(--fit));
-    margin-bottom: calc(var(--component-target) * (1 - 1 / var(--fit)));
+    width: calc(100% / var(--fit)); min-height: calc(var(--component-target) / var(--fit));
+    margin-bottom: calc(var(--component-target) * (1 - 1 / var(--fit)) - var(--space-xs));
   }
 }
-.cti-tear small { margin-bottom: var(--space-xs); }
-.cti-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
-.cti-seal { background: var(--color-paper-ink); color: var(--color-paper); }
-.cti-receipt { font-size: var(--type-small-size); }
-.cti-receipt:empty { display: none; }
-.cti-folio { display: grid; gap: var(--space-lg); }
-.cti-sentence { display: grid; justify-items: start; gap: var(--space-sm); }
-.cti-sentence button { display: block; min-height: var(--component-target); padding: 0; border: 0; background: transparent; color: var(--scene-fg); text-align: start; font: var(--type-lead-weight) var(--type-lead-size) / var(--type-lead-height) var(--type-lead-family); letter-spacing: var(--type-lead-tracking); }
-/* A pointer hovers; a finger presses: on touch a hover would stay after the
-   tap and read as the pressed state it shares its look with. */
-.cti-sentence button:is(:active, [aria-pressed="true"]) { color: var(--scene-accent); text-decoration: underline; text-decoration-thickness: var(--component-line); text-underline-offset: var(--space-xs); }
-@media (hover: hover) { .cti-sentence button:hover { color: var(--scene-accent); text-decoration: underline; text-decoration-thickness: var(--component-line); text-underline-offset: var(--space-xs); } }
-.cti-margin, .cti-hub { border-top: var(--component-line) solid var(--scene-line); padding-top: var(--space-md); }
-.cti-margin span { display: block; margin-top: var(--space-xs); max-width: var(--component-measure); text-wrap: pretty; }
+.cti-small { padding-right: calc(var(--seal) + var(--space-md)); color: var(--color-paper-quiet); font-size: var(--type-caption-size); line-height: var(--type-caption-height); }
+
+/* What the caption can say shares one place, as tall as the longest of it. */
+.cti-says { display: grid; }
+.cti-says > span { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity var(--motion-duration-short) var(--motion-easing-productive-exit), visibility 0s linear var(--motion-duration-short); }
+.cti-says > [data-on] { opacity: 1; visibility: visible; transition: opacity var(--motion-duration-medium) var(--motion-easing-productive-entrance) var(--motion-duration-short), visibility 0s linear var(--motion-duration-short); }
+
+/* The seal hangs over the paper's edge and comes down on it (--stamp). */
+.wax-body { fill: var(--color-ruby-deep); }
+.wax-bed { fill: color-mix(in srgb, var(--color-ruby-deep) 82%, var(--color-shade)); }
+.wax-mark { fill: color-mix(in srgb, var(--color-ruby-deep) 38%, var(--color-paper)); }
+.wax-shine { fill: none; stroke: color-mix(in srgb, var(--color-ruby-deep) 40%, var(--color-paper)); stroke-width: 2.4; stroke-linecap: round; }
+.cti-seal {
+  position: absolute; right: var(--space-lg); bottom: calc(var(--seal) * -.36); width: var(--seal); height: var(--seal);
+  padding: 0; border: 0; border-radius: 50%; background: none;
+}
+/* Its shadow on the paper closes up as it comes down. */
+.cti-seal::before {
+  content: ""; position: absolute; inset: 6%; border-radius: 50%; background: color-mix(in srgb, var(--color-paper-ink) 34%, transparent);
+  transform: translate(calc((1 - var(--stamp)) * .75rem), calc((1 - var(--stamp)) * .875rem + .125rem));
+}
+.cti-seal svg {
+  position: relative; display: block; width: 100%; height: 100%; overflow: visible;
+  transform: translateY(calc((1 - var(--stamp)) * -.5rem)) rotate(calc((1 - var(--stamp)) * -14deg)) scale(calc(1.1 - var(--stamp) * .1));
+}
+.cti-brief[data-hand] .cti-seal::before, .cti-brief[data-hand] .cti-seal svg { transition: transform var(--motion-duration-medium) var(--motion-easing-expressive-exit); }
+.cti-brief[data-hand]:not([data-sealed]) .cti-seal::before, .cti-brief[data-hand]:not([data-sealed]) .cti-seal svg { transition: transform var(--component-settle-time) var(--component-settle-curve); }
+@media (hover: hover) { .cti-brief:not([data-sealed]) .cti-seal:hover { --stamp: .45; } }
+.cti-brief:not([data-sealed]) .cti-seal:active { --stamp: .9; }
+.cti-brief .cti-seal:focus-visible { outline-color: var(--color-paper-ink); }
+
+/* ------------------------------------------------------------ the room */
+.cti-radio { display: grid; gap: var(--space-xl); }
 .cti-room-picker { min-width: 0; margin: 0; border: 0; padding: 0; }
 .cti-radio legend { padding: 0; margin-bottom: var(--space-sm); }
 .cti-stations { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.cti-hub { margin: var(--space-lg) 0 var(--space-md); }
-.cti-hub output { display: grid; gap: var(--space-sm); }
+.cti-route > li { --node-at: calc(var(--type-subhead-size) * var(--type-subhead-height) / 2); min-height: 0; padding-bottom: var(--space-lg); }
+.cti-route > li:first-child { --node-at: calc(var(--type-lead-size) * var(--type-lead-height) / 2); }
+.cti-route > li:last-child { padding-bottom: 0; }
+.cti-route q { font: var(--type-lead-weight) var(--type-lead-size) / var(--type-lead-height) var(--type-lead-family); letter-spacing: var(--type-lead-tracking); text-wrap: pretty; }
+.cti-route q[data-long] { font: var(--type-subhead-weight) var(--type-subhead-size) / var(--type-subhead-height) var(--type-subhead-family); letter-spacing: var(--type-subhead-tracking); }
+.cti-route > li:first-child:has([data-long]) { --node-at: calc(var(--type-subhead-size) * var(--type-subhead-height) / 2); }
+.cti-route b { font: var(--type-subhead-weight) var(--type-subhead-size) / var(--type-subhead-height) var(--type-subhead-family); letter-spacing: var(--type-subhead-tracking); }
+.cti-route > li > :is(q, b) { transition: color var(--motion-duration-medium); }
+.cti-route > li[data-node=""] > b { color: var(--scene-muted); }
 
-.cti-hub q { font: var(--type-lead-weight) var(--type-lead-size) / var(--type-lead-height) var(--type-lead-family); letter-spacing: var(--type-lead-tracking); text-wrap: pretty; }
-
-@media (max-width: 900px) {
-  .cti-brief { padding-inline: var(--space-md); }
+@media (max-width: 900px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .cti-brief { padding: var(--space-md) var(--space-md) var(--space-ms); gap: var(--space-ms); }
+  .cti-radio { gap: var(--space-lg); }
+  .cti-route > li { padding-bottom: var(--space-md); }
 }
-
-@media (max-width: 900px) and (max-height: 760px) {
-  .cti-hub q { font: var(--type-subhead-weight) var(--type-subhead-size) / var(--type-subhead-height) var(--type-subhead-family); }
+@media (max-width: 559px) and (max-height: 760px), (max-width: 900px) and (min-height: 501px) and (max-height: 760px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .cti-radio { gap: var(--space-md); }
+  .cti-route > li:first-child { --node-at: calc(var(--type-subhead-size) * var(--type-subhead-height) / 2); }
+  .cti-route q { font: var(--type-subhead-weight) var(--type-subhead-size) / var(--type-subhead-height) var(--type-subhead-family); }
+  .cti-route b { font-size: var(--type-body-size); }
 }
-@media (max-width: 900px) and (max-height: 600px) {
-  .cti-sentence button { font: var(--type-subhead-weight) var(--type-subhead-size) / var(--type-subhead-height) var(--type-subhead-family); }
+@media (max-width: 900px) and (max-height: 600px), (min-width: 560px) and (max-height: 500px), (min-width: 901px) and (max-height: 640px) {
+  .cti-brief { --seal: 3.25rem; gap: var(--space-sm); padding-top: var(--space-ms); }
+  .cti-line { padding-bottom: var(--space-xs); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cti-line::after, .cti-line .fg-label, .cti-says > span, .cti-says > [data-on], .cti-route > li > :is(q, b),
+  .cti-brief[data-hand]:is([data-sealed], :not([data-sealed])) .cti-seal::before, .cti-brief[data-hand]:is([data-sealed], :not([data-sealed])) .cti-seal svg { transition: none; }
 }

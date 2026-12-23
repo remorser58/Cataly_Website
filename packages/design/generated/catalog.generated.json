@@ -623,6 +623,12 @@
       "css": "--component-bar"
     },
     {
+      "path": "components.boardFilm",
+      "value": "3200",
+      "resolved": "3200",
+      "css": "--component-board-film"
+    },
+    {
       "path": "components.boardGap",
       "value": ".05",
       "resolved": ".05",
@@ -773,6 +779,30 @@
       "css": "--component-focus-width"
     },
     {
+      "path": "components.guideJewel",
+      "value": "2.75rem",
+      "resolved": "2.75rem",
+      "css": "--component-guide-jewel"
+    },
+    {
+      "path": "components.guideMap",
+      "value": "2.125rem",
+      "resolved": "2.125rem",
+      "css": "--component-guide-map"
+    },
+    {
+      "path": "components.guideTug",
+      "value": ".5rem",
+      "resolved": ".5rem",
+      "css": "--component-guide-tug"
+    },
+    {
+      "path": "components.holdTime",
+      "value": "900",
+      "resolved": "900",
+      "css": "--component-hold-time"
+    },
+    {
       "path": "components.introRuntime",
       "value": "2200ms",
       "resolved": "2200ms",
@@ -795,6 +825,36 @@
       "value": "clamp(4rem, 19vw, 27rem)",
       "resolved": "clamp(4rem, 19vw, 27rem)",
       "css": "--component-intro-word"
+    },
+    {
+      "path": "components.jumpTime",
+      "value": "620ms",
+      "resolved": "620ms",
+      "css": "--component-jump-time"
+    },
+    {
+      "path": "components.lampSize",
+      "value": "1.375rem",
+      "resolved": "1.375rem",
+      "css": "--component-lamp-size"
+    },
+    {
+      "path": "components.lensSize",
+      "value": "8.25rem",
+      "resolved": "8.25rem",
+      "css": "--component-lens-size"
+    },
+    {
+      "path": "components.lensSizeNarrow",
+      "value": "5.75rem",
+      "resolved": "5.75rem",
+      "css": "--component-lens-size-narrow"
+    },
+    {
+      "path": "components.lensZoom",
+      "value": "1.12",
+      "resolved": "1.12",
+      "css": "--component-lens-zoom"
     },
     {
       "path": "components.line",
@@ -821,6 +881,12 @@
       "css": "--component-opening-weight"
     },
     {
+      "path": "components.palmSize",
+      "value": "13%",
+      "resolved": "13%",
+      "css": "--component-palm-size"
+    },
+    {
       "path": "components.paperShadow",
       "value": "0 24px 48px -24px color-mix(in srgb, var(--color-shade) 70%, transparent)",
       "resolved": "0 24px 48px -24px color-mix(in srgb, var(--color-shade) 70%, transparent)",
@@ -839,16 +905,52 @@
       "css": "--component-scrim-narrow"
     },
     {
+      "path": "components.sealSize",
+      "value": "4.5rem",
+      "resolved": "4.5rem",
+      "css": "--component-seal-size"
+    },
+    {
+      "path": "components.settleCurve",
+      "value": "linear(0, .051, .171, .322, .477, .62, .742, .841, .916, .969, 1.004, 1.025, 1.035, 1.038, 1.037, 1.032, 1.026, 1.02, 1.015, 1.01, 1.006, 1.003, 1.001, 1)",
+      "resolved": "linear(0, .051, .171, .322, .477, .62, .742, .841, .916, .969, 1.004, 1.025, 1.035, 1.038, 1.037, 1.032, 1.026, 1.02, 1.015, 1.01, 1.006, 1.003, 1.001, 1)",
+      "css": "--component-settle-curve"
+    },
+    {
+      "path": "components.settleTime",
+      "value": "640ms",
+      "resolved": "640ms",
+      "css": "--component-settle-time"
+    },
+    {
       "path": "components.sheetShadow",
       "value": "0 50px 90px -40px color-mix(in srgb, var(--color-paper-ink) 60%, transparent), 0 8px 24px -12px color-mix(in srgb, var(--color-paper-ink) 40%, transparent)",
       "resolved": "0 50px 90px -40px color-mix(in srgb, var(--color-paper-ink) 60%, transparent), 0 8px 24px -12px color-mix(in srgb, var(--color-paper-ink) 40%, transparent)",
       "css": "--component-sheet-shadow"
     },
     {
+      "path": "components.slipWidth",
+      "value": "5.5rem",
+      "resolved": "5.5rem",
+      "css": "--component-slip-width"
+    },
+    {
       "path": "components.target",
       "value": "2.75rem",
       "resolved": "2.75rem",
       "css": "--component-target"
+    },
+    {
+      "path": "components.threadNode",
+      "value": ".625rem",
+      "resolved": ".625rem",
+      "css": "--component-thread-node"
+    },
+    {
+      "path": "components.threadStep",
+      "value": "3.25rem",
+      "resolved": "3.25rem",
+      "css": "--component-thread-step"
     }
   ]
 }

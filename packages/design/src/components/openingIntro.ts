@@ -20,13 +20,15 @@ export const introHtml = `<div data-cataly-intro><template shadowrootmode="open"
 
 // Decides once per page what the first frame shows and records it on <html>:
 // whether the loader plays (CSS hides one that must not), and whether the
-// visit lands deep (#a-chapter), when the board stays out of view until the
+// visit lands deep (#a-chapter, or a place kept with the history entry), when the board stays out of view until the
 // camera is there. Self-contained: it is also serialised into an inline
 // <head> script that runs before the first paint.
 function gate(): string {
   const root = document.documentElement;
   if (!root.dataset.intro) {
-    const deep = Boolean(location.hash) && location.hash !== '#opening';
+    // A reload or a step back returns to the kept place (board.js), which goes before the address.
+    const kept = history.state?.place;
+    const deep = Array.isArray(kept) ? kept[0] > 0 || kept[1] > .02 : Boolean(location.hash) && location.hash !== '#opening';
     if (deep) root.dataset.landing = 'deep';
     let play = !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden && !deep;
     const replay = new URLSearchParams(location.search).get('intro') === 'replay';
@@ -64,6 +66,7 @@ export function mountOpeningIntro(root: HTMLElement, review = false): () => void
     controller.abort(); observer.disconnect(); clearTimeout(timer);
     const hadFocus = shadow.activeElement === skip;
     host!.remove();
+    root.dispatchEvent(new Event('introdone', { bubbles: true }));
     if (hadFocus) root.closest('.fg-page')?.querySelector<HTMLAnchorElement>('header a')?.focus({ preventScroll: true });
   }
   // The animation may have started (or ended) before this script ran: follow

@@ -34,25 +34,37 @@ const round2 = n => Math.round(n * 100) / 100;
 /**
  * @param {{
  *   page: HTMLElement, stage: HTMLElement, world: HTMLElement, night: HTMLElement, paper: HTMLElement, track: HTMLElement,
- *   spreads: { el: HTMLElement, dwell?: number, beats: number, overview?: boolean, move?: string,
- *              ground: "dark" | "rose" | "paper", layers?: Record<string, HTMLElement | null> }[],
+ *   spreads: { el: HTMLElement, dwell?: number, beats: number, overview?: boolean, move?: string, points: (screens: number) => number[], names: string[],
+ *              ground: "dark" | "rose" | "paper", colour: string, layers?: Record<string, HTMLElement | null> }[],
+ *   begin?: string,
  *   paths: [number, number][][],
  *   roundC: number,
  *   onDwell: (index: number, fraction: number, screens: number) => void,
  *   onTravel: (index: number, u: number, still: boolean) => void,
+ *   onRest: (index: number) => void,
+ *   onSettle: () => void,
+ *   onLayout: (board: { box: DOMRectReadOnly | object, sheets: object[] }) => void,
+ *   onCamera: (camera: { cx: number, cy: number, scale: number, at: number, ahead: number, closing: number }) => void,
  *   reduce: MediaQueryList,
  *   touch: MediaQueryList,
  * }} options `paths` lays the sheets (every spread but the overview, in
  *   order); the board takes the path whose whole shape, at this screen's
- *   sheet size, comes closest to `roundC` (width over height). `onTravel`
+ *   sheet size, comes closest to `roundC` (width over height). `begin` is the
+ *   stop to stand at first; without it the visit's own history and the address
+ *   say. `onTravel`
  *   gets the move under way (index of the stop it leaves) and its progress,
- *   or -1 at rest. A stop takes `dwell` screens of scroll (the board's rest
+ *   or -1 at rest; `onRest` gets the stop the camera has come to rest on and
+ *   `onSettle` is called whenever it has come to a standstill anywhere.
+ *   `onLayout` gets every sheet's place on the board and on screen at the
+ *   closing overview, `onCamera` the camera over them (guide.js). A stop's
+ *   `points` are the fractions of its rest where a part of it is told in
+ *   full, where `advance` takes the reader, and `names` what the parts are called. A stop takes `dwell` screens of scroll (the board's rest
  *   when left out) and a beat's rest for each of its `beats`; `onDwell` gets
  *   how far through that the camera is and how many screens it is. The rests
  *   and the moves are longer where `touch` matches: a finger's flick carries
  *   further than a pull of a wheel.
  */
-export function mountBoard({ page, stage, world, night: nightLayer, paper, track, spreads, paths, roundC, onDwell, onTravel, reduce, touch }) {
+export function mountBoard({ page, stage, world, night: nightLayer, paper, track, spreads, begin, paths, roundC, onDwell, onTravel, onRest, onSettle, onLayout, onCamera, reduce, touch }) {
   const abort = new AbortController();
   const { signal } = abort;
   const sheets = spreads.filter(s => !s.overview);
@@ -60,7 +72,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
   const last = spreads.length - 1;
   let W = 0, H = 0, Hs = 1, pos = [], segments = [], total = 0, overview = null;
   let tune = {}, paperFloor = .5, ground = "", reveal = -1, boardNight = -1;
-  let current = 0, target = 0, stamp = 0, frame = 0, lastKey = "", restingOn = "", near = 0;
+  let current = 0, target = 0, stamp = 0, frame = 0, lastKey = "", restingOn = "", near = 0, rested = -1;
 
   // A sheet's art is fetched by the board: the browser's own lazy loading
   // never fires behind the stage's clip. A picture that is not in memory yet
@@ -100,7 +112,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
       pull: n("pull"), pullNarrow: n("pull-narrow"),
       tilt: n("tilt"), tiltNarrow: n("tilt-narrow"), smoothing: n("smoothing"),
       lift: { head: n("lift-head"), states: n("lift-states"), bg: n("lift-art") },
-      meltFeather: n("melt-feather"), meltDrift: n("melt-drift"),
+      meltFeather: n("melt-feather"), meltDrift: n("melt-drift"), film: n("film"),
       tile: [tx, ty],
     };
   }
@@ -215,7 +227,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
       el.toggleAttribute("data-window", Boolean(front));
     }
     s.face ??= el.querySelector(":scope > :is(.fg-screen, .screen)");
-    s.texts ??= [...el.querySelectorAll(".fg-head, .fg-states, .fg-ticks, .lane, .request")];
+    s.texts ??= [...el.querySelectorAll(".fg-head, .fg-states, .fg-ticks, .fg-scene, .lane, .request")];
     s.pose ??= {};
     const put = (key, node, property, value) => {
       if (!node || s.pose[key] === value) return;
@@ -224,14 +236,23 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
     put("sheet", el, "transform", sheet);
     put("face", s.face, "transform", face);
     for (const name of ["head", "states", "bg"]) put(name, L[name], "transform", layer[name]);
+    // What is handled in the picture lies on it, so it moves with it.
+    put("scene", L.scene, "transform", layer.bg);
     // Text layers fade by opacity alone, which (unlike a transform) never
     // becomes the containing block of a whole-scene instrument.
     s.texts.forEach((node, n) => put(`text${n}`, node, "opacity", fade));
   }
 
+  // Everything the layout is made for: the stage, the part of it that is read
+  // (a phone tells that one at another moment) and the closing invitation.
+  const measured = [stage, page.querySelector(".cv-screen"), spreads[last].el];
+  const sizes = () => measured.flatMap(el => [el.clientWidth, el.clientHeight]).join();
+  let laidFor = "";
+
   function layout() {
     readTune();
     paintPaper();
+    laidFor = sizes();
     W = stage.clientWidth; H = stage.clientHeight;
     // A screen of the scroll budget, in pixels. Scroll is felt in wheel
     // notches and finger travel, which do not grow with the screen: on a
@@ -259,12 +280,13 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
     // to the right on wide screens, above it on narrow ones.
     const xs = sheets.map(s => pos[spreads.indexOf(s)][0]), ys = sheets.map(s => pos[spreads.indexOf(s)][1]);
     const box = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) + W - Math.min(...xs), h: Math.max(...ys) + H - Math.min(...ys) };
-    // The board takes whatever the invitation leaves: beside it on wide
-    // screens, above it on narrow ones, below the bar either way.
+    // The board takes whatever the invitation leaves (board.css): beside it
+    // where it is a column, above it where it spans the screen, below the bar
+    // either way.
     const copy = spreads[last].el.getBoundingClientRect(), bar = page.querySelector(".cv-bar")?.offsetHeight ?? 0;
-    const air = Math.round(Math.min(W, H) * .05);
-    const region = W > 900
-      ? { x: copy.right + air * 2, y: bar + air, w: W - copy.right - air * 3, h: H - bar - air * 2 }
+    const air = Math.round(Math.min(W, H) * .05), seen = measured[1].clientHeight;
+    const region = copy.right < W * .66
+      ? { x: copy.right + air * 2, y: bar + air, w: W - copy.right - air * 3, h: seen - bar - air * 2 }
       : { x: air, y: bar + air, w: W - air * 2, h: copy.top - bar - air * 2 };
     const s = Math.min(region.w / box.w, region.h / box.h);
     overview = {
@@ -272,6 +294,13 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
       cx: box.x + box.w / 2 - (region.x + region.w / 2 - W / 2) / s,
       cy: box.y + box.h / 2 - (region.y + region.h / 2 - H / 2) / s,
     };
+    onLayout({
+      box,
+      sheets: sheets.map(s => {
+        const [x, y] = pos[s.i];
+        return { id: s.el.id, x, y, w: W, h: H, left: W / 2 + (x - overview.cx) * overview.scale, top: H / 2 + (y - overview.cy) * overview.scale, width: W * overview.scale, height: H * overview.scale };
+      }),
+    });
     // The paper layer only covers the view at the deepest travel pull-back;
     // further out (the overview) its marks stop shrinking. A layer sized for
     // the overview scale would be tens of millions of pixels.
@@ -289,6 +318,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
       segments.push({ kind: "dwell", i, start: total, len }); total += len;
       if (i < last) { segments.push({ kind: "travel", i, start: total, len: tune.travel }); total += tune.travel; }
     });
+    const budget = track.dataset.unit + track.dataset.segments;
     track.style.height = `calc(${(total * Hs).toFixed(1)}px + 100svh)`;
     // The scroll budget for tools and tests: [kind, stop id, start, length] in screens of `unit` px.
     track.dataset.unit = String(Hs);
@@ -297,12 +327,14 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
     // A resized window or a turned phone changes how long a screen of scroll
     // is. The page keeps the camera's place on the board (the same stop, the
     // same beat), not its offset in pixels, which would now be elsewhere.
-    if (laidOut) {
+    // Where the budget is what it was (only the width changed) the offset is
+    // still right, and so is a scroll the page has not been told of yet.
+    if (laidOut && track.dataset.unit + track.dataset.segments !== budget) {
       current = target = segments[stretch].start + through * segments[stretch].len;
       if (Math.abs(scrollY - current * Hs) > 1) scrollTo({ top: current * Hs, behavior: "instant" });
     }
-    laidOut = true;
     render(true);
+    laidOut = true;
     // Off the frame that laid the board out: the fronts are small, but a
     // phone should not draw one in the first frame of its first move.
     clearTimeout(frontsTimer);
@@ -310,7 +342,6 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
   }
 
   const dwellOf = i => segments.find(g => g.kind === "dwell" && g.i === i);
-  const dwellTop = i => dwellOf(i).start * Hs;
   const at = p => {
     const g = segments.find(s => p < s.start + s.len) ?? segments[segments.length - 1];
     const f = Math.min(1, Math.max(0, (p - g.start) / g.len));
@@ -397,10 +428,17 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
         closing.style.opacity = String(shown);
         closing.inert = shown < 1;
       }
+      onCamera({ cx, cy, scale, at: u < .5 ? a : b, closing: shown });
     }
+    // The first layout only measures: the camera stands at the top until it is told where the reader is.
+    if (dwell && laidOut && rested !== a) { rested = a; onRest(a); }
     const now = u < .5 ? a : b;
     const id = spreads[now].el.id;
-    if (id !== restingOn) { restingOn = id; stage.dataset.at = id; page.dataset.at = id; }
+    if (id !== restingOn) {
+      restingOn = id; stage.dataset.at = id; page.dataset.at = id;
+      // What a phone shows past the sheet, under its toolbar and beyond the ends of the scroll.
+      document.documentElement.style.backgroundColor = `var(--color-${spreads[now].colour})`;
+    }
     // Only the sheet under a resting camera takes input.
     if (world.inert === resting) world.inert = !resting;
     // A move holds the departing stop at its end and the arriving one at its
@@ -420,7 +458,7 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
     render();
     stage.toggleAttribute("data-settled", current === target);
     frame = current === target ? 0 : requestAnimationFrame(tick);
-    if (!frame) stamp = 0;
+    if (!frame) { stamp = 0; keepPlace(); onSettle(); }
   }
   function onScroll() {
     target = Math.min(total, scrollY / Hs);
@@ -428,29 +466,125 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
     if (!frame) frame = requestAnimationFrame(tick);
   }
 
+  // The camera is there at once: the scroll, the frame and the kept place agree.
+  function place(p) {
+    film?.stop();
+    target = current = Math.min(total, p);
+    render(true);
+    scrollTo({ top: current * Hs, behavior: "instant" });
+    keepPlace();
+  }
   /** Bring the camera to a stop by id: the start of its dwell, or `fraction` of it. */
-  function land(id, instant = false, fraction) {
+  function land(id, fraction) {
     const i = spreads.findIndex(s => s.el.id === id);
     if (i < 0) return false;
-    const dwell = segments.find(g => g.kind === "dwell" && g.i === i);
-    const y = dwellTop(i) + (fraction === undefined ? (i === 0 ? 0 : Hs * .02) : dwell.len * Hs * fraction);
-    if (instant) { target = current = y / Hs; render(true); }
-    scrollTo({ top: y, behavior: "instant" });
+    const { start, len } = dwellOf(i);
+    place(start + (fraction === undefined ? (i === 0 ? 0 : .02) : len * fraction));
+    return true;
+  }
+
+  // The reader's place belongs to the history entry: which stretch of the
+  // budget the camera is in and how far through it (the same in every layout).
+  // A reload, Back and Forward come back to it instead of to the top.
+  function keepPlace() {
+    const k = segments.findIndex(s => current < s.start + s.len), stretch = k < 0 ? segments.length - 1 : k;
+    const kept = [stretch, +Math.min(1, (current - segments[stretch].start) / segments[stretch].len).toFixed(4)];
+    if (String(history.state?.place) !== String(kept)) history.replaceState({ ...history.state, place: kept }, "");
+  }
+  // An entry outlives a release of the site: what it holds may be another
+  // version's, and then the address says where to go.
+  function returnTo(state) {
+    const [stretch, through] = [state?.place].flat(), segment = segments[stretch];
+    if (segment && through >= 0 && through <= 1) place(segment.start + through * segment.len);
+    else land(location.hash.slice(1)) || land(spreads[0].el.id);
+  }
+
+  // A link to another stop is a cut: the camera is simply there, a function
+  // of the scroll like everywhere else. The browser carries the eye across
+  // the cut (a view transition): the sheet arrived at grows out of its place
+  // on the board, or the one left shrinks back into its own. The names it goes
+  // by are taken back when it is over. Whatever overtakes a cut (another link,
+  // a step in the history, the end of the board) finishes it first, so the
+  // camera has always been where the address says.
+  let finishCut = null;
+  function jump(id) {
+    const to = spreads.find(s => s.el.id === id);
+    if (!to) return false;
+    finishCut?.();
+    const from = spreads.find(s => s.el.id === stage.dataset.at);
+    let there = false;
+    const arrive = () => {
+      if (there) return;
+      there = true;
+      land(id);
+      // Reading continues at the stop's heading, as an in-page link would.
+      const heading = to.el.querySelector("h1, h2");
+      if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    };
+    keepPlace();
+    history.pushState(null, "", `#${id}`);
+    if (from === to || reduce.matches || !document.startViewTransition) { arrive(); return true; }
+    const name = (s, value) => { s.el.style.viewTransitionName = value; };
+    const before = from.overview ? to : from, after = to.overview ? from : to;
+    const finish = finishCut = () => {
+      if (finishCut !== finish) return;
+      finishCut = null;
+      cut.skipTransition(); arrive();
+      name(before, ""); name(after, ""); delete document.documentElement.dataset.jump;
+    };
+    name(before, "cv-sheet");
+    document.documentElement.dataset.jump = "";
+    const cut = document.startViewTransition(() => {
+      if (finishCut !== finish) return;
+      name(before, ""); name(after, "cv-sheet");
+      arrive();
+    });
+    // Overtaken, a cut is not shown.
+    cut.ready.catch(error => { if (error.name !== "AbortError") throw error; });
+    cut.finished.finally(finish);
     return true;
   }
   page.addEventListener("click", ev => {
     const link = ev.target.closest('a[href^="#"]');
-    // An instrument that runs its own handoff (the approval receipt) has
-    // already taken the click; the camera follows its hash change instead.
-    if (!link || ev.defaultPrevented) return;
-    const id = decodeURIComponent(link.hash.slice(1));
-    if (!land(id)) return;
-    ev.preventDefault();
-    history.pushState(null, "", `#${id}`);
-    // Reading continues at the stop's heading, as an in-page link would.
-    const heading = spreads.find(s => s.el.id === id).el.querySelector("h1, h2");
-    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    if (!link || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    if (jump(link.hash.slice(1))) ev.preventDefault();
   }, { signal });
+
+  // The next part, for a reader who steps instead of scrolling: the page
+  // scrolls for them, at a pace the verdict can be read at. The camera only
+  // follows that scroll, as it would follow theirs, and the first wheel,
+  // touch or key of theirs takes the scroll back, as does a step in the
+  // history. The jewel pressed again does not wait: the camera is there at once.
+  // A part that is as good as told already is passed over: a step that hardly
+  // moves reads as one that did not work.
+  const points = () => spreads.flatMap((s, i) => {
+    const { start, len } = dwellOf(i);
+    return s.points(len).map((f, k, all) => ({ name: s.names[k], p: start + len * f, enough: start + len * (f - (f - (all[k - 1] ?? 0)) * .2) }));
+  });
+  const ahead = () => points().find(({ enough }) => enough > Math.min(total, scrollY / Hs) + .001);
+  let film = null;
+  function advance() {
+    if (film) { place(film.to); return; }
+    const next = ahead();
+    if (!next) return;
+    if (reduce.matches) { place(next.p); return; }
+    const stop = new AbortController(), from = scrollY / Hs, ms = Math.max(500, tune.film * (next.p - from) / tune.travel);
+    const listen = { passive: true, capture: true, signal: stop.signal };
+    const again = ev => ev.target.closest?.("[data-advance]") && (ev.type === "pointerdown" || ev.key === "Enter" || ev.key === " ");
+    for (const type of ["wheel", "pointerdown", "pointercancel", "keydown"]) addEventListener(type, ev => { if (!again(ev)) film?.stop(); }, listen);
+    film = { to: next.p, stop() { stop.abort(); film = null; } };
+    // Even pace with soft ends.
+    const soft = .12, pace = k => k < soft ? k * k / (2 * soft) : k < 1 - soft ? k - soft / 2 : 1 - soft - (1 - k) ** 2 / (2 * soft);
+    let began = 0;
+    const roll = now => {
+      if (stop.signal.aborted) return;
+      began ||= now;
+      const k = Math.min(1, (now - began) / ms);
+      scrollTo({ top: (from + (next.p - from) * pace(k) / (1 - soft)) * Hs, behavior: "instant" });
+      if (k < 1) requestAnimationFrame(roll); else film?.stop();
+    };
+    requestAnimationFrame(roll);
+  }
   // The camera owns the scroll position for history steps; the browser's own
   // restoration would put it back where the link was clicked.
   const restoration = history.scrollRestoration;
@@ -459,30 +593,30 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
   // popstate covers Back, Forward and a typed fragment in every engine. A
   // hashchange listener would land the same step twice, and in WebKit it
   // arrives a task later, pulling the camera back after focus has moved it.
-  addEventListener("popstate", () => land(decodeURIComponent(location.hash.slice(1)) || spreads[0].el.id), { signal });
-  // Keyboard focus that reaches another sheet brings the camera there, to the
-  // beat that holds the focused control, so that beat stays live.
+  addEventListener("popstate", ev => { finishCut?.(); returnTo(ev.state); }, { signal });
+  // Focus that reaches another sheet brings the camera there, to the beat
+  // that holds the focused control, so that beat stays live.
   page.addEventListener("focusin", ev => {
     const i = spreads.findIndex(s => s.el.contains(ev.target));
     if (i < 0 || stage.dataset.at === spreads[i].el.id) return;
     const beat = ev.target.closest?.(".fg-state");
-    const count = spreads[i].el.querySelectorAll(".fg-state").length;
-    land(spreads[i].el.id, true, beat ? (Number(beat.dataset.k) + .5) / count : undefined);
+    land(spreads[i].el.id, beat ? spreads[i].points(dwellOf(i).len)[Number(beat.dataset.k)] : undefined);
   }, { signal });
   addEventListener("scroll", onScroll, { passive: true, signal });
   // The observer also reports the size the board was just laid out for. The
   // window's own resize comes first, ahead of the scroll event of a page
   // that became shorter than the reader's offset: the camera must not take
   // that clamped offset for a place to go to.
-  const fit = () => { if (stage.clientWidth !== W || stage.clientHeight !== H) layout(); };
+  const fit = () => { if (sizes() !== laidFor) layout(); };
   addEventListener("resize", fit, { signal });
   const resize = new ResizeObserver(fit);
-  resize.observe(stage);
+  measured.forEach(el => resize.observe(el));
   reduce.addEventListener("change", () => render(true), { signal });
   touch.addEventListener("change", layout, { signal });
 
   layout();
-  if (location.hash) land(decodeURIComponent(location.hash.slice(1)), true);
+  if (begin) land(begin);
+  else if (history.state?.place || location.hash) returnTo(history.state);
   else { target = current = Math.min(total, scrollY / Hs); render(true); }
   stage.toggleAttribute("data-settled", true);
   // The camera is placed: a server-rendered first frame hands over (board.css).
@@ -490,10 +624,21 @@ export function mountBoard({ page, stage, world, night: nightLayer, paper, track
   if (artReady) warmArt();
 
   return {
-    land,
+    land, advance,
+    /** How many screens of scroll a stop rests for. */
+    rest: id => dwellOf(spreads.findIndex(s => s.el.id === id)).len,
+    /** Scroll to a place within a stop, at the browser's own pace. */
+    glide(id, fraction) {
+      const { start, len } = dwellOf(spreads.findIndex(s => s.el.id === id));
+      scrollTo({ top: (start + len * fraction) * Hs, behavior: reduce.matches ? "instant" : "smooth" });
+    },
+    /** What the next part is called, or undefined at the end. */
+    get ahead() { return ahead()?.name; },
     destroy() {
+      film?.stop(); finishCut?.();
       abort.abort(); resize.disconnect(); cancelAnimationFrame(frame); clearTimeout(frontsTimer);
       probe.remove(); world.inert = false; stage.removeAttribute("data-board");
+      document.documentElement.style.backgroundColor = "";
     },
   };
 }
